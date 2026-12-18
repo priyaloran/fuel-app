@@ -1,70 +1,123 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { Body, Card, H2, Header, Icon, Screen, Small, s, tap } from '@/components/ui';
-import { WEEK, dayIndex, dayTotals, mealById } from '@/data/plan';
-import { useStore } from '@/lib/store';
-import { C } from '@/theme';
+import { Body, Card, Food3D, Glyph, H2, Header, Kicker, Screen, Small, TopBar, s, tap } from '@/components/ui';
+import { MEALS, WEEK, dayIndex } from '@/data/plan';
+import { dateKey, hasLog, plannedTotal, thisWeek, useStore } from '@/lib/store';
+import { C, F } from '@/theme';
 
 export default function Week() {
   const { state } = useStore();
-  const today = dayIndex();
-  const totals = WEEK.map(dayTotals);
-  const avg = Math.round(totals.reduce((a, t) => a + t.kcal, 0) / 7);
-  const max = Math.max(...totals.map((t) => t.kcal), state.targets.kcal) * 1.08;
+  const days = thisWeek();
+  const todayKey = dateKey();
+  const open = (d: Date) => {
+    tap();
+    router.push({ pathname: '/day/[date]', params: { date: dateKey(d) } });
+  };
+  const loved = MEALS.filter((m) => state.ratings[m.id] === 'love');
+  const nope = MEALS.filter((m) => state.ratings[m.id] === 'nope');
+  const range = `${days[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${days[6].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 
   return (
     <Screen>
-      <Header kicker={`Average ${avg.toLocaleString()} kcal a day`} title="This week" />
+      <TopBar pill={range} />
+      <Header kicker="Tap a day for photo + notes" title="This week" />
+
+      <View style={[s.row, { justifyContent: 'space-between', gap: 4 }]}>
+        {days.map((d) => {
+          const k = dateKey(d);
+          const photo = state.journal[k]?.photo;
+          const isToday = k === todayKey;
+          const logged = hasLog(state, d) || !!state.journal[k]?.notes || !!photo;
+          return (
+            <Pressable key={k} onPress={() => open(d)} accessibilityLabel={`Open ${WEEK[dayIndex(d)].name}`} style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+              <Kicker style={{ fontSize: 10, color: isToday ? C.accent : C.mute }}>{WEEK[dayIndex(d)].name.slice(0, 3)}</Kicker>
+              <View
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 22,
+                  overflow: 'hidden',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: isToday ? C.accent : logged ? C.raised : C.surface,
+                  borderWidth: photo ? 2 : 0,
+                  borderColor: C.accent,
+                }}>
+                {photo ? (
+                  <Image source={{ uri: photo }} style={{ width: 44, height: 44 }} contentFit="cover" />
+                ) : (
+                  <Text style={{ fontFamily: F.display, fontSize: 15, color: isToday ? C.onAccent : C.ink }}>{d.getDate()}</Text>
+                )}
+              </View>
+              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: logged ? C.accent : 'transparent' }} />
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View style={{ gap: 10 }}>
+        {days.map((d) => {
+          const k = dateKey(d);
+          const plan = WEEK[dayIndex(d)];
+          const total = plannedTotal(state, d);
+          const isToday = k === todayKey;
+          return (
+            <Pressable key={k} onPress={() => open(d)}>
+              <Card style={{ gap: 10, padding: 16, borderWidth: isToday ? 1.5 : 0, borderColor: C.accent }}>
+                <View style={s.row}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <H2>{plan.name}</H2>
+                    <Small style={{ fontSize: 12 }}>{plan.training}</Small>
+                  </View>
+                  <Kicker style={{ color: C.ink }}>{total.kcal.toLocaleString()} kcal</Kicker>
+                  <Glyph name="chevron" size={14} color={C.mute} />
+                </View>
+                <View style={[s.row, { gap: 6 }]}>
+                  {plan.meals.map((id, i) => (
+                    <View key={i} style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
+                      <Food3D id={id} size={28} bob={false} />
+                    </View>
+                  ))}
+                  {state.journal[k]?.notes ? <Small style={{ flex: 1, fontSize: 12, textAlign: 'right' }} >Note saved</Small> : null}
+                </View>
+              </Card>
+            </Pressable>
+          );
+        })}
+      </View>
 
       <Card style={{ gap: 12 }}>
-        <Small style={{ fontSize: 12 }}>Planned calories vs your {state.targets.kcal.toLocaleString()} target</Small>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 130 }}>
-          {WEEK.map((d, i) => {
-            const isToday = i === today;
-            const color = isToday ? C.accent : i < today ? C.ink : d.meals.includes('flex') ? C.fat : C.raised;
-            return (
-              <View key={d.name} style={{ alignItems: 'center', gap: 6, width: 34 }}>
-                <View style={{ width: '100%', height: (totals[i].kcal / max) * 100, borderRadius: 8, backgroundColor: color }} />
-                <Small style={{ fontSize: 12, fontWeight: '700', color: isToday ? C.accent : C.mute }}>{d.short}</Small>
-              </View>
-            );
-          })}
+        <View style={s.row}>
+          <Glyph name="starFill" size={20} color={C.accent} />
+          <H2 style={{ flex: 1 }}>Meals you loved</H2>
         </View>
+        {loved.length ? (
+          <RatingRow ids={loved.map((m) => m.id)} names={loved.map((m) => m.name)} />
+        ) : (
+          <Small>Open any meal and tap “Loved it”. Loved meals get picked more often.</Small>
+        )}
+        <View style={{ height: 1, backgroundColor: C.line }} />
+        <View style={s.row}>
+          <Glyph name="nope" size={20} color={C.mute} />
+          <H2 style={{ flex: 1 }}>Not for you</H2>
+        </View>
+        {nope.length ? <RatingRow ids={nope.map((m) => m.id)} names={nope.map((m) => m.name)} /> : <Small>Nothing yet.</Small>}
       </Card>
-
-      {WEEK.map((d, i) => {
-        const t = totals[i];
-        const isToday = i === today;
-        return (
-          <Card key={d.name} style={[{ gap: 10 }, isToday ? { borderWidth: 1.5, borderColor: C.accent } : {}]}>
-            <View style={s.row}>
-              <H2 style={{ flex: 1, fontSize: 16 }}>{isToday ? `${d.name} · today` : d.name}</H2>
-              <Small style={{ color: C.ink, fontWeight: '700' }}>{t.kcal.toLocaleString()} kcal</Small>
-              <Small style={{ color: C.accent, fontWeight: '700' }}>{t.p} g P</Small>
-            </View>
-            <View style={s.row}>
-              <Icon name={d.meals.includes('flex') ? 'bed.double.fill' : 'dumbbell.fill'} size={16} color={C.mute} />
-              <Small>{d.training}</Small>
-            </View>
-            <View style={{ gap: 6 }}>
-              {d.meals
-                .filter((id) => id !== 'choc')
-                .map((id) => (
-                  <Pressable
-                    key={id}
-                    onPress={() => {
-                      tap();
-                      router.push({ pathname: '/meal/[id]', params: { id } });
-                    }}>
-                    <Body style={{ fontSize: 14 }}>{mealById(id).name}</Body>
-                  </Pressable>
-                ))}
-              {d.meals.includes('choc') ? <Small style={{ fontSize: 12 }}>+ 2 squares dark chocolate</Small> : null}
-            </View>
-          </Card>
-        );
-      })}
     </Screen>
+  );
+}
+
+function RatingRow({ ids, names }: { ids: string[]; names: string[] }) {
+  return (
+    <View style={{ gap: 8 }}>
+      {ids.map((id, i) => (
+        <Pressable key={id} onPress={() => router.push({ pathname: '/meal/[id]', params: { id } })} style={[s.row, { gap: 10 }]}>
+          <Food3D id={id} size={30} bob={false} />
+          <Body style={{ flex: 1, fontSize: 14 }}>{names[i]}</Body>
+        </Pressable>
+      ))}
+    </View>
   );
 }

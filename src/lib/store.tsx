@@ -12,22 +12,68 @@ export type Craving = {
   choice: 'snack' | 'wait' | 'coach' | 'none';
 };
 
+/** A meal you logged yourself instead of (or on top of) the plan. */
+export type OwnMeal = Macros & { id: string; name: string; replaces: number | null };
+
+export type Reminder = { id: string; label: string; hour: number; minute: number; on: boolean };
+
+export type DayCheck = { mood: string; energy: string; body: string };
+
 export type State = {
   eaten: Record<string, string[]>; // date -> meal ids ticked off
   swaps: Record<string, string>; // `${date}:${index}` -> replacement meal id
+  own: Record<string, OwnMeal[]>; // date -> meals logged with "My Own Meal"
+  ratings: Record<string, 'love' | 'nope'>; // meal id -> how you liked it
+  water: Record<string, number>; // date -> bottles
+  supps: Record<string, string[]>; // date -> supplements taken
+  checks: Record<string, DayCheck>; // date -> daily check-in
+  workouts: Record<string, boolean>; // date -> workout done
+  journal: Record<string, { photo?: string; notes?: string }>; // date -> progress photo and notes
   grocery: Record<string, boolean>;
   cravings: Craving[];
-  bigDays: string[]; // dates logged as "big day" (never reset the streak)
   targets: Macros;
-  reminders: boolean;
+  workoutTime: { hour: number; minute: number };
+  reminders: boolean; // master switch
+  alerts: Reminder[];
   health: boolean;
 };
 
+export const DEFAULT_ALERTS: Reminder[] = [
+  { id: 'breakfast', label: 'Breakfast', hour: 7, minute: 30, on: true },
+  { id: 'supplements', label: 'Supplements', hour: 8, minute: 0, on: true },
+  { id: 'lunch', label: 'Lunch', hour: 12, minute: 30, on: true },
+  { id: 'water', label: 'Water', hour: 15, minute: 0, on: true },
+  { id: 'dinner', label: 'Dinner', hour: 19, minute: 0, on: true },
+];
+
+export const SUPPLEMENTS = ['Creatine 5 g', 'Vitamin D', 'Iron', 'Magnesium'];
+export const WATER_GOAL = 3; // bottles
+
 const KEY = 'fuel:v1';
-const initial: State = { eaten: {}, swaps: {}, grocery: {}, cravings: [], bigDays: [], targets: DEFAULT_TARGETS, reminders: false, health: false };
+const initial: State = {
+  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, cravings: [],
+  targets: DEFAULT_TARGETS, workoutTime: { hour: 18, minute: 0 }, reminders: false, alerts: DEFAULT_ALERTS, health: false,
+};
 
 export const dateKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export const fromKey = (k: string) => {
+  const [y, m, d] = k.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+export const addDays = (d: Date, n: number) => {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+};
+
+/** Monday to Sunday of the current week. */
+export const thisWeek = (d = new Date()) => {
+  const mon = addDays(d, -dayIndex(d));
+  return Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+};
 
 type Ctx = { state: State; ready: boolean; update: (fn: (s: State) => State) => void };
 const StoreContext = createContext<Ctx | null>(null);
@@ -64,26 +110,31 @@ export function useStore() {
   return ctx;
 }
 
-/** Today's planned meals, with any swaps applied. */
+/** The day's planned meals, with swaps applied. */
 export function plannedMeals(state: State, date = new Date()) {
   const key = dateKey(date);
   return WEEK[dayIndex(date)].meals.map((id, i) => state.swaps[`${key}:${i}`] ?? id);
 }
 
-export function eatenMacros(state: State, date = new Date()) {
-  const ids = state.eaten[dateKey(date)] ?? [];
-  return sum(ids.map((id) => macrosOf(mealById(id))));
+/** What the day adds up to if you eat everything planned, counting your own meals and what they replace. */
+export function plannedTotal(state: State, date = new Date(), extra?: OwnMeal) {
+  const own = [...(state.own[dateKey(date)] ?? []), ...(extra ? [extra] : [])];
+  const replaced = new Set(own.map((o) => o.replaces).filter((i): i is number => i !== null));
+  const plan = plannedMeals(state, date)
+    .filter((_, i) => !replaced.has(i))
+    .map((id) => macrosOf(mealById(id)));
+  return sum([...plan, ...own]);
 }
 
-/** A day counts as on track when most planned meals were ticked. Big days are logged but never erase a streak. */
-export function onTrackLast7(state: State) {
-  let n = 0;
-  for (let back = 1; back <= 7; back++) {
-    const d = new Date();
-    d.setDate(d.getDate() - back);
-    const ticked = (state.eaten[dateKey(d)] ?? []).length;
-    const planned = WEEK[dayIndex(d)].meals.length;
-    if (ticked >= Math.max(2, planned - 2)) n++;
-  }
-  return n;
+/** What you actually ate: ticked meals plus your own logged meals. */
+export function eatenMacros(state: State, date = new Date()) {
+  const key = dateKey(date);
+  const ids = state.eaten[key] ?? [];
+  return sum([...ids.map((id) => macrosOf(mealById(id))), ...(state.own[key] ?? [])]);
 }
+
+/** True when anything was logged that day. */
+export const hasLog = (state: State, date: Date) => {
+  const key = dateKey(date);
+  return (state.eaten[key]?.length ?? 0) + (state.own[key]?.length ?? 0) > 0;
+};

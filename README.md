@@ -2,12 +2,13 @@
 
 A personal workout and nutrition app for iPhone, built with Expo (React Native).
 
-- **Today**: calorie ring and protein, carb and fat bars, today's meals to tick off, a "Craving?" button.
-- **Week**: seven days of easy meals that hit about 1,900 kcal and 140+ g protein, with your training.
+- **Home**: the FUEL wordmark and a daily quote. Tap the quote to jump into today.
+- **Today**: calories, protein, carbs and fat; why today's plan looks the way it does; today's workout and time; meals with little 3D food pictures (tap them); **My own meal** logging with what-changes advice; water, supplements and a quick check-in. The "Craving?" pill opens the craving check-in.
+- **Week**: day bubbles. Tap one to add a progress picture and notes and rate that day's meals. Meals you loved and ones that weren't for you.
 - **Grocery**: the week's shopping list by aisle, tick items off in the store.
-- **Craving check-in**: hunger, stress, sleep and what you want, then three good options.
-- **Coach**: patterns from your check-ins, one-tap meal swaps, eating-out rules.
-- **You**: edit targets, connect Apple Health (CalAI data), daily reminders.
+- **You**: targets, workout time, reminders (breakfast, lunch, dinner, supplements, water, plus your own), Apple Health (CalAI data), craving patterns.
+
+The coach messages are rule-based for now. The AI coach comes later with a small server so the API key never sits in the app.
 
 CalAI meals arrive through Apple Health. Reminders are scheduled on the phone, so they need no server.
 Data stays on the phone.
@@ -52,4 +53,10 @@ npx eas-cli@latest submit --platform ios
 - `src/lib/store.tsx`: app state saved on the phone.
 - `src/lib/health.ts`: Apple Health reads.
 - `src/lib/notifications.ts`: daily reminders.
+- `src/lib/coach.ts`: quotes, why-today note, My own meal advice, check-in replies.
+- `src/theme.ts`, `src/components/`: colours, fonts, shared pieces and icons.
 - `src/app/`: screens (Expo Router).
+
+## Credits
+
+3D food pictures: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Fonts: Archivo Black, Instrument Serif and Inter Tight (SIL Open Font License).

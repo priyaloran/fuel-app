@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 
-import { Bar, Body, Button, Card, Check, H2, Header, Icon, Num, Screen, Small, s } from '@/components/ui';
-import { AISLE_ICON, GROCERY } from '@/data/plan';
+import { Bar, Body, Button, Card, Check, Header, Kicker, Num, Screen, Small, TopBar, s } from '@/components/ui';
+import { GROCERY } from '@/data/plan';
 import { useStore } from '@/lib/store';
-import { C } from '@/theme';
+import { C, F } from '@/theme';
 
 const AISLES = [...new Set(GROCERY.map((g) => g.aisle))];
 
@@ -17,16 +17,17 @@ export default function Grocery() {
 
   return (
     <Screen>
-      <Header kicker={`This week · ${toBuy.length} items`} title="Grocery list" />
+      <TopBar pill={`${toBuy.length} items`} />
+      <Header kicker="Everything for this week’s meals" title="Grocery" />
 
-      <Card style={{ gap: 10 }}>
+      <Card lilac style={{ gap: 10 }}>
         <View style={s.row}>
-          <Body style={{ flex: 1, fontWeight: '700' }}>
+          <Body style={{ flex: 1, fontFamily: F.bold, color: C.onAccent }}>
             {got} of {toBuy.length} in the cart
           </Body>
-          <Num style={{ fontSize: 26, color: C.accent }}>{pct}%</Num>
+          <Num style={{ fontSize: 28, color: C.onAccent }}>{pct}%</Num>
         </View>
-        <Bar value={got} goal={toBuy.length} color={C.accent} />
+        <Bar value={got} goal={toBuy.length} color={C.onAccent} track="rgba(26,19,32,0.18)" />
       </Card>
 
       {AISLES.map((aisle) => {
@@ -35,8 +36,7 @@ export default function Grocery() {
         return (
           <Card key={aisle} style={{ gap: 0, paddingBottom: 8 }}>
             <View style={[s.row, { paddingBottom: 10 }]}>
-              <Icon name={AISLE_ICON[aisle] ?? 'circle'} size={20} color={C.accent} />
-              <H2 style={{ flex: 1, fontSize: 16 }}>{aisle === 'Staples' ? 'Staples to check at home' : aisle}</H2>
+              <Kicker style={{ flex: 1, color: C.accent, fontSize: 12 }}>{aisle === 'Staples' ? 'Staples to check at home' : aisle}</Kicker>
               <Small>
                 {done}/{items.length}
               </Small>
@@ -45,7 +45,7 @@ export default function Grocery() {
               const on = !!state.grocery[g.id];
               return (
                 <View key={g.id} style={[s.row, { paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line }]}>
-                  <Check on={on} square size={24} onPress={() => toggle(g.id)} />
+                  <Check on={on} size={24} label={g.name} onPress={() => toggle(g.id)} />
                   <Body style={{ flex: 1, color: on ? C.mute : C.ink, textDecorationLine: on ? 'line-through' : 'none' }}>{g.name}</Body>
                   {g.staple ? null : <Small>{g.amount}</Small>}
                 </View>
@@ -55,7 +55,7 @@ export default function Grocery() {
         );
       })}
 
-      <Button label="Start a new week" icon="arrow.counterclockwise" kind="ghost" onPress={() => update((st) => ({ ...st, grocery: {} }))} />
+      <Button label="Start a new week"  kind="ghost" onPress={() => update((st) => ({ ...st, grocery: {} }))} />
     </Screen>
   );
 }

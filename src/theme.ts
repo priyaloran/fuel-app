@@ -1,14 +1,26 @@
+// Look and feel: near-black screens, soft lilac, heavy wide headlines and a serif italic logo.
 export const C = {
-  bg: '#0B0B0C',
-  surface: '#161618',
-  raised: '#232327',
-  line: 'rgba(255,255,255,0.07)',
-  ink: '#F4F4F0',
-  mute: '#8C8C93',
-  accent: '#FF4D2E', // also protein
-  carbs: '#5B8CFF',
-  fat: '#3DDC97',
-  onAccent: '#0B0B0C',
+  bg: '#141414',
+  surface: '#1F1F1F',
+  raised: '#2B2B2B',
+  line: 'rgba(255,255,255,0.08)',
+  ink: '#F6F2F7',
+  mute: '#A39DA6',
+  accent: '#E5A8F4', // lilac, also protein
+  accentDeep: '#C77DE0', // lilac text on white
+  onAccent: '#1A1320',
+  white: '#FFFFFF',
+  carbs: '#F6F2F7',
+  fat: '#A493FF',
 };
 
-export const R = { card: 24, row: 18, pill: 999 };
+export const R = { card: 28, row: 22, pill: 999 };
+
+export const F = {
+  display: 'ArchivoBlack_400Regular',
+  logo: 'InstrumentSerif_400Regular_Italic',
+  body: 'InterTight_500Medium',
+  semi: 'InterTight_600SemiBold',
+  bold: 'InterTight_700Bold',
+  heavy: 'InterTight_800ExtraBold',
+};

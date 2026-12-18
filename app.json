@@ -43,7 +43,15 @@
           "NSHealthUpdateUsageDescription": "Fuel does not write to Apple Health."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Fuel opens your photo library so you can add progress pictures to your week.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { Body, Button, Card, Chip, H2, Icon, Num, Small, Title, s, tap } from '@/components/ui';
+import { Body, Button, Card, Chip, Food3D, Glyph, H2, Kicker, Num, Small, Title, s, tap } from '@/components/ui';
 import { WEEK, dayIndex, macrosOf, mealById } from '@/data/plan';
 import { useStore, type Craving } from '@/lib/store';
-import { C } from '@/theme';
+import { C, F } from '@/theme';
 
 const WANTS = ['Sweet', 'Salty', 'Crunchy', 'Something big', 'Just bored'];
 
@@ -46,7 +46,7 @@ export default function CheckIn() {
   const save = (choice: Craving['choice']) => {
     update((st) => ({ ...st, cravings: [...st.cravings, { at: new Date().toISOString(), hunger, stress, sleep, want, choice }] }));
     router.back();
-    if (choice === 'coach') router.push('/coach');
+    if (choice === 'coach') router.push('/own-meal');
   };
 
   const tired = sleep < 6;
@@ -55,7 +55,7 @@ export default function CheckIn() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, paddingTop: 28, gap: 20, paddingBottom: 60 }}>
       <View style={{ gap: 4 }}>
-        <Small>20 seconds. No judgment.</Small>
+        <Kicker>20 seconds. No judgment.</Kicker>
         <Title>Craving check-in</Title>
       </View>
 
@@ -81,7 +81,7 @@ export default function CheckIn() {
       </View>
 
       <Card style={{ gap: 6, backgroundColor: C.raised }}>
-        <Body style={{ fontWeight: '700' }}>
+        <Body style={{ fontFamily: F.bold }}>
           {hungry ? 'You are actually hungry. Eat, it is part of the plan.' : tired ? 'Low sleep makes cravings louder. This is normal.' : 'Cravings rise and fall in about 10 to 15 minutes.'}
         </Body>
         <Small>A big day is one day. The next normal meal is the win.</Small>
@@ -89,9 +89,9 @@ export default function CheckIn() {
 
       <View style={{ gap: 10 }}>
         <H2 style={{ fontSize: 16 }}>Pick one</H2>
-        <Option icon={snack.icon} title={`Have your planned snack now`} detail={`${snack.name} · ${macrosOf(snack).kcal} kcal`} onPress={() => save('snack')} />
-        <Option icon="drop.fill" title="Wait 10 minutes with water" detail="Then decide. Either answer is fine." onPress={() => save('wait')} />
-        <Option icon="sparkles" title="Talk it through with Coach" detail="Get a swap that hits the spot" onPress={() => save('coach')} />
+        <Option icon={snack.id} title={`Have your planned snack now`} detail={`${snack.name} · ${macrosOf(snack).kcal} kcal`} onPress={() => save('snack')} />
+        <Option icon="water" title="Wait 10 minutes with water" detail="Then decide. Either answer is fine." onPress={() => save('wait')} />
+        <Option icon="ownmeal" title="Eat something else and log it" detail="See what shifts so you stay on track" onPress={() => save('coach')} />
       </View>
 
       <Button label="Just log it" kind="ghost" onPress={() => save('none')} />
@@ -108,13 +108,13 @@ function Option({ icon, title, detail, onPress }: { icon: string; title: string;
       }}
       style={[s.row, { backgroundColor: C.surface, borderRadius: 20, padding: 14 }]}>
       <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={22} color={C.accent} />
+        <Food3D id={icon} size={32} bob={false} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Body style={{ fontWeight: '700' }}>{title}</Body>
+        <Body style={{ fontFamily: F.bold }}>{title}</Body>
         <Small style={{ fontSize: 12 }}>{detail}</Small>
       </View>
-      <Icon name="chevron.right" size={14} color={C.mute} />
+      <Glyph name="chevron" size={14} color={C.mute} />
     </Pressable>
   );
 }
