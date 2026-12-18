@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -33,7 +33,13 @@ export const Small = ({ children, style }: TProps) => <Text style={[s.small, sty
 export const Num = ({ children, style }: TProps) => <Text style={[s.num, style as TextStyle]}>{children}</Text>;
 
 export function Icon({ name, size = 22, color = C.ink }: { name: string; size?: number; color?: string }) {
-  return <SymbolView name={name as SFSymbol} size={size} tintColor={color} fallback={<View style={{ width: size, height: size }} />} />;
+  const fallback = (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: size * 0.42, height: size * 0.42, borderRadius: size, borderWidth: 2, borderColor: color }} />
+    </View>
+  );
+  if (Platform.OS === 'web') return fallback;
+  return <SymbolView name={name as SFSymbol} size={size} tintColor={color} fallback={fallback} />;
 }
 
 export function Header({ kicker, title, icon, onIcon }: { kicker: string; title: string; icon?: string; onIcon?: () => void }) {
