@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { Body, Button, Card, Chip, Food3D, H2, Kicker, Num, Small, Title, s } from '@/components/ui';
 import { SLOT_LABEL, ingredientLabel, macrosOf, mealById, swapOptions } from '@/data/plan';
+import { fits } from '@/lib/profile';
 import { dateKey, useStore } from '@/lib/store';
 import { C, F } from '@/theme';
 
@@ -16,7 +17,7 @@ export default function MealSheet() {
   const swaps =
     index !== undefined
       ? swapOptions(id)
-          .filter((o) => state.ratings[o.id] !== 'nope')
+          .filter((o) => state.ratings[o.id] !== 'nope' && fits(o, state.profile))
           .sort((a, b) => Number(state.ratings[b.id] === 'love') - Number(state.ratings[a.id] === 'love'))
           .slice(0, 3)
       : [];

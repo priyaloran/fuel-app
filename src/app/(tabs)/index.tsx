@@ -4,11 +4,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Display, Glyph, Kicker, TopBar, tap } from '@/components/ui';
 import { quoteOfDay } from '@/lib/coach';
+import { useStore } from '@/lib/store';
 import { C, F } from '@/theme';
 
 /** Front page: the FUEL wordmark and a quote. Tap the quote to jump into today. */
 export default function Home() {
   const insets = useSafeAreaInsets();
+  const { state } = useStore();
+  const name = (state.profile?.name || '').toUpperCase();
+  const nameSize = name.length <= 4 ? 104 : name.length <= 6 ? 84 : name.length <= 8 ? 64 : 48;
   const now = new Date();
   const pill = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
@@ -18,7 +22,7 @@ export default function Home() {
 
       <View style={{ alignItems: 'center', marginTop: 44, gap: 4 }}>
         <Kicker style={{ color: C.accent, fontSize: 12 }}>{greeting(now)}</Kicker>
-        <Display size={104}>PRI</Display>
+        {name ? <Display size={nameSize}>{name}</Display> : <Display size={84}>HI.</Display>}
       </View>
 
       <Pressable

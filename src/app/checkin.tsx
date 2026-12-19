@@ -128,7 +128,7 @@ export default function CheckIn() {
 
       <View style={{ gap: 10 }}>
         <H2 style={{ fontSize: 16 }}>Pick one</H2>
-        <Option icon="sparkles" title="AI Coach recommendation" detail={`A ${want.toLowerCase()} pick that fits, and today adjusts around it`} onPress={() => setCoach(coachPick(state, want, hunger))} highlight />
+        {state.profile?.coach !== 'none' ? <Option icon="sparkles" title="AI Coach recommendation" detail={`A ${want.toLowerCase()} pick that fits, and today adjusts around it`} onPress={() => setCoach(coachPick(state, want, hunger))} highlight /> : null}
         <Option icon={snack.id} title={`Have your planned snack now`} detail={`${snack.name} · ${macrosOf(snack).kcal} kcal`} onPress={() => save('snack')} />
         <Option icon="water" title="Wait 10 minutes with water" detail="Then decide. Either answer is fine." onPress={() => save('wait')} />
         <Option icon="ownmeal" title="Eat something else and log it" detail="See what shifts so you stay on track" onPress={() => save('own')} />

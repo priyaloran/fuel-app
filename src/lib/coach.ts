@@ -1,6 +1,7 @@
 // The coach's words. Rule-based for now; the AI coach will replace these once it has a small server.
 // One rule never changes: no low-calorie "payback" days. The fix for a big day is a normal day.
 import { WEEK, dayIndex, macrosOf, mealById, type Macros } from '@/data/plan';
+import { isRestDay } from '@/lib/store';
 import { addDays, dateKey, eatenMacros, hasLog, plannedMeals, plannedTotal, thisWeek, type DayCheck, type OwnMeal, type State } from '@/lib/store';
 
 export const QUOTES = [
@@ -26,7 +27,7 @@ const k = (n: number) => Math.round(n).toLocaleString();
 /** Why today's plan looks the way it does, based on yesterday and the week so far. */
 export function whyToday(state: State, now = new Date()): string {
   const t = state.targets;
-  const today = WEEK[dayIndex(now)];
+  const meals = plannedMeals(state, now);
   const plan = plannedTotal(state, now);
   const y = addDays(now, -1);
   const lines: string[] = [];
@@ -44,7 +45,7 @@ export function whyToday(state: State, now = new Date()): string {
     }
     if (ate.p < t.p - 25) lines.push(`Protein was ${ate.p} g, so today front-loads it at breakfast.`);
   } else {
-    lines.push(`Today’s plan is ${k(plan.kcal)} kcal and ${plan.p} g protein, spread over ${today.meals.length} meals so you’re never starving by dinner.`);
+    lines.push(`Today’s plan is ${k(plan.kcal)} kcal and ${plan.p} g protein, spread over ${meals.length} meals so you’re never starving by dinner.`);
   }
 
   const logged = thisWeek(now).filter((d) => d < now && dateKey(d) !== dateKey(now) && hasLog(state, d));
@@ -53,9 +54,9 @@ export function whyToday(state: State, now = new Date()): string {
     lines.push(`This week you’re averaging ${k(avg)} kcal a day across ${logged.length} logged days.`);
   }
 
-  if (today.meals.includes('flex')) lines.push('Tonight is your planned flex meal. Enjoy it fully, no catching up tomorrow.');
-  else if (today.meals.includes('choc')) lines.push('The chocolate is in the plan so a sweet craving has somewhere to go.');
-  if (/Strength/.test(today.training)) lines.push('Carbs sit around your workout to fuel the lift and the stairs.');
+  if (meals.includes('flex')) lines.push('Tonight is your planned flex meal. Enjoy it fully, no catching up tomorrow.');
+  else if (meals.includes('choc')) lines.push('The chocolate is in the plan so a sweet craving has somewhere to go.');
+  if (!isRestDay(state, now)) lines.push('Carbs sit around your workout so you have energy for it.');
   return lines.join(' ');
 }
 
@@ -89,7 +90,7 @@ export function ownMealImpact(state: State, meal: OwnMeal, now = new Date()): Im
       week.push(`Over the next ${Math.min(daysLeft, 3)} days, about ${spread} kcal less each day. Never a low day.`);
       if (daysLeft >= 1) {
         const next = WEEK[dayIndex(now) + 1];
-        week.push(next.meals.includes('choc') ? `Swap ${next.name}’s chocolate for fruit.` : `Keep ${next.name}’s flex meal a little lighter, and enjoy it.`);
+        week.push(plannedMeals(state, addDays(now, 1)).includes('choc') ? `Swap ${next.name}’s chocolate for fruit.` : `Keep ${next.name}’s flex meal a little lighter, and enjoy it.`);
       }
       if (daysLeft >= 2) week.push('Pick the lighter snack once this week (banana shake instead of the yogurt bowl).');
     } else {

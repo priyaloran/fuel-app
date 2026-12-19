@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Body, Button, Card, Food3D, Glyph, H2, Kicker, Screen, Segmented, Small, Title, TopBar, s, tap } from '@/components/ui';
 import { MEALS, WEEK, dayIndex } from '@/data/plan';
-import { dateKey, hasLog, plannedMeals, plannedTotal, thisWeek, useStore } from '@/lib/store';
+import { dateKey, hasLog, plannedMeals, plannedTotal, thisWeek, useStore, workoutFor } from '@/lib/store';
 import { buildWeek, nextMonday, weekKey } from '@/lib/taste';
 import { C, F } from '@/theme';
 
@@ -89,7 +89,7 @@ export default function Week() {
                 <View style={s.row}>
                   <View style={{ flex: 1, gap: 2 }}>
                     <H2>{plan.name}</H2>
-                    <Small style={{ fontSize: 12 }}>{plan.training}</Small>
+                    <Small style={{ fontSize: 12 }}>{workoutFor(state, d)}</Small>
                   </View>
                   <Kicker style={{ color: C.ink }}>{total.kcal.toLocaleString()} kcal</Kicker>
                   <Glyph name="chevron" size={14} color={C.mute} />

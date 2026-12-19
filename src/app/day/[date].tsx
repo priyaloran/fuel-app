@@ -5,7 +5,7 @@ import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Body, Button, Card, Food3D, Glyph, H2, Kicker, Small, Title, s, tap } from '@/components/ui';
 import { SLOT_LABEL, WEEK, dayIndex, macrosOf, mealById } from '@/data/plan';
 import { pickProgressPhoto } from '@/lib/photos';
-import { eatenMacros, fromKey, hasLog, plannedMeals, useStore } from '@/lib/store';
+import { eatenMacros, fromKey, hasLog, plannedMeals, useStore, workoutFor } from '@/lib/store';
 import { C, F } from '@/theme';
 
 /** One day: progress picture, notes, and that day's meals with a quick rating. */
@@ -38,7 +38,7 @@ export default function DaySheet() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 22, paddingTop: 30, gap: 18, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
       <View style={{ gap: 6 }}>
-        <Kicker>{d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} · {plan.training}</Kicker>
+        <Kicker>{d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} · {workoutFor(state, d)}</Kicker>
         <Title style={{ fontSize: 38, lineHeight: 40 }}>{plan.name}</Title>
       </View>
 

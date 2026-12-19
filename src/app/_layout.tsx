@@ -36,6 +36,7 @@ function Gate() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
       <Stack.Screen name="checkin" options={{ presentation: 'modal' }} />
       <Stack.Screen name="meal/[id]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="own-meal" options={{ presentation: 'modal' }} />

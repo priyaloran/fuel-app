@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Switch, TextInput, View } from 'react-native';
 
@@ -70,7 +71,33 @@ export default function You() {
   return (
     <Screen>
       <TopBar />
-      <Header kicker="Targets, reminders, connections" title="You" />
+      <Header kicker="Profile, targets, reminders" title="You" />
+
+      {state.profile ? (
+        <Card style={{ gap: 12 }}>
+          <View style={s.row}>
+            <H2 style={{ flex: 1 }}>{state.profile.name || 'Your profile'}</H2>
+            <Kicker style={{ color: C.accent }}>{state.profile.diet}</Kicker>
+          </View>
+          <Small style={{ fontSize: 13 }}>
+            {[state.profile.goals.join(', '), `trains ${state.profile.trainDays}x a week`, `${state.profile.mealsPerDay} meals a day`].filter(Boolean).join(' · ')}
+          </Small>
+          <View style={s.row}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Body style={{ fontFamily: F.bold }}>AI coach</Body>
+              <Small style={{ fontSize: 12 }}>Explains your plan and helps with cravings</Small>
+            </View>
+            <Switch
+              value={state.profile.coach !== 'none'}
+              onValueChange={(on) => update((st) => (st.profile ? { ...st, profile: { ...st.profile, coach: on ? 'ai' : 'none' } } : st))}
+              trackColor={{ true: C.accent, false: C.raised }}
+              thumbColor={C.white}
+              accessibilityLabel="AI coach on"
+            />
+          </View>
+          <Button label="Retake questionnaire" kind="ghost" onPress={() => router.push('/onboarding')} />
+        </Card>
+      ) : null}
 
       <Card style={{ gap: 12 }}>
         <View style={s.row}>

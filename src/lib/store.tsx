@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { DEFAULT_TARGETS, WEEK, dayIndex, macrosOf, mealById, sum, type Macros } from '@/data/plan';
+import { isRest, type Profile } from '@/lib/profile';
 
 export type Craving = {
   at: string; // ISO time
@@ -37,6 +38,7 @@ export type State = {
   reminders: boolean; // master switch
   alerts: Reminder[];
   health: boolean;
+  profile: Profile | null; // sign-up answers; null until the questionnaire is done
 };
 
 export const DEFAULT_ALERTS: Reminder[] = [
@@ -53,7 +55,7 @@ export const WATER_GOAL = 3; // bottles
 const KEY = 'fuel:v1';
 const initial: State = {
   eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [],
-  targets: DEFAULT_TARGETS, workoutTime: { hour: 18, minute: 0 }, reminders: false, alerts: DEFAULT_ALERTS, health: false,
+  targets: DEFAULT_TARGETS, workoutTime: { hour: 18, minute: 0 }, reminders: false, alerts: DEFAULT_ALERTS, health: false, profile: null,
 };
 
 export const dateKey = (d = new Date()) =>
@@ -145,3 +147,7 @@ export const hasLog = (state: State, date: Date) => {
   const key = dateKey(date);
   return (state.eaten[key]?.length ?? 0) + (state.own[key]?.length ?? 0) > 0;
 };
+
+/** The workout for a day: from the sign-up answers, or the standard week. */
+export const workoutFor = (state: State, date = new Date()) => state.profile?.training[dayIndex(date)] ?? WEEK[dayIndex(date)].training;
+export const isRestDay = (state: State, date = new Date()) => isRest(workoutFor(state, date));

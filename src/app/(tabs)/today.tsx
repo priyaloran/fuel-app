@@ -5,10 +5,10 @@ import { Pressable, View } from 'react-native';
 
 import { Body, Button, Card, Check, Chip, Food3D, Glyph, H2, Header, Kicker, MacroBar, Ring, Screen, Small, TopBar, fmtTime, s, tap } from '@/components/ui';
 import { FOOD } from '@/data/food';
-import { SLOT_LABEL, SLOT_TIME, WEEK, dayIndex, macrosOf, mealById, type Macros } from '@/data/plan';
+import { SLOT_LABEL, SLOT_TIME, macrosOf, mealById, type Macros } from '@/data/plan';
 import { CHECK_QS, checkReply, whyToday } from '@/lib/coach';
 import { todayFromHealth } from '@/lib/health';
-import { SUPPLEMENTS, WATER_GOAL, dateKey, eatenMacros, plannedMeals, useStore, type DayCheck } from '@/lib/store';
+import { SUPPLEMENTS, WATER_GOAL, dateKey, eatenMacros, isRestDay, plannedMeals, useStore, workoutFor, type DayCheck } from '@/lib/store';
 import { C, F } from '@/theme';
 
 export default function Today() {
@@ -16,7 +16,8 @@ export default function Today() {
   const [health, setHealth] = useState<Macros | null>(null);
   const now = new Date();
   const key = dateKey(now);
-  const day = WEEK[dayIndex(now)];
+  const training = workoutFor(state, now);
+  const coachOn = state.profile?.coach !== 'none';
   const meals = plannedMeals(state);
   const own = state.own[key] ?? [];
   const replaced = new Set(own.map((o) => o.replaces));
@@ -42,7 +43,7 @@ export default function Today() {
   const water = state.water[key] ?? 0;
   const supps = state.supps[key] ?? [];
   const check = state.checks[key] ?? ({} as Partial<DayCheck>);
-  const rest = !/Strength/.test(day.training);
+  const rest = isRestDay(state, now);
 
   return (
     <Screen>
@@ -61,21 +62,23 @@ export default function Today() {
       {fromHealth ? <Small style={{ marginTop: -8, textAlign: 'center', fontSize: 12 }}>Totals from CalAI through Apple Health</Small> : null}
 
       {/* Why today looks like this */}
-      <Card lilac style={{ gap: 10 }}>
+      {coachOn ? (
+        <Card lilac style={{ gap: 10 }}>
         <View style={s.row}>
           <Image source={FOOD.sparkles} style={{ width: 28, height: 28 }} />
           <Kicker style={{ color: C.onAccent, flex: 1 }}>Why today’s plan</Kicker>
         </View>
         <Body style={{ color: C.onAccent, fontFamily: F.semi }}>{whyToday(state, now)}</Body>
       </Card>
+      ) : null}
 
       {/* Workout */}
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Food3D id="workout" size={52} />
         <View style={{ flex: 1, gap: 3 }}>
           <Kicker>{rest ? 'Rest day' : `Workout · ${fmtTime(state.workoutTime.hour, state.workoutTime.minute)}`}</Kicker>
-          <H2>{day.training}</H2>
-          <Small style={{ fontSize: 12 }}>{rest ? 'Prep the week and take a walk if you feel like it.' : 'HUB or LYON. Lift first, then the stairs.'}</Small>
+          <H2>{training}</H2>
+          <Small style={{ fontSize: 12 }}>{rest ? 'Prep the week and take a walk if you feel like it.' : state.profile ? `${state.profile.sessionMin} min${state.profile.gym === 'Home' ? ' at home' : state.profile.gym === 'Gym' ? ' at the gym' : ''}. Tick it when you’re done.` : 'Tick it when you’re done.'}</Small>
         </View>
         <Check
           on={!!state.workouts[key]}

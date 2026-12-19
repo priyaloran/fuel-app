@@ -44,6 +44,13 @@ export const ING: Record<string, Ingredient> = {
   mozz: { name: 'Part-skim mozzarella', per: 100, unit: 'g', m: [280, 24, 3, 18] },
   pepper: { name: 'Bell pepper', per: 1, unit: '', m: [30, 1, 7, 0.3] },
   choc: { name: 'Dark chocolate 70%', per: 10, unit: 'g', m: [60, 0.8, 4.6, 4.3] },
+  tofu: { name: 'Extra-firm tofu', per: 100, unit: 'g', m: [144, 17, 3, 9] },
+  chickpeas: { name: 'Chickpeas', per: 100, unit: 'g', m: [139, 7, 22, 2.6] },
+  lentils: { name: 'Cooked lentils', per: 100, unit: 'g', m: [116, 9, 20, 0.4] },
+  hummus: { name: 'Hummus', per: 100, unit: 'g', m: [166, 8, 14, 10] },
+  carrot: { name: 'Carrots', per: 100, unit: 'g', m: [41, 0.9, 10, 0.2] },
+  soymilk: { name: 'Unsweetened soy milk', per: 100, unit: 'ml', m: [33, 3, 1.5, 1.6] },
+  plantpro: { name: 'Plant protein powder', per: 1, unit: 'scoop', m: [120, 24, 3, 2] },
 };
 
 export type Meal = {
@@ -118,6 +125,23 @@ export const MEALS: Meal[] = [
     steps: ['Scramble eggs and whites, set aside.', 'Stir-fry veg and shrimp in the oil, 5 minutes.', 'Add cold rice, eggs and soy sauce. Fry 3 more minutes.'] },
   { id: 'chocyog', name: 'Chocolate yogurt cup', slot: 'treat', minutes: 2, icon: '',
     items: [['yog', 150], ['choc', 10], ['honey', 1]], steps: ['Chop the chocolate.', 'Stir it into the yogurt with honey. Freeze 20 minutes if you like it colder.'] },
+  { id: 'tofuscramble', name: 'Tofu veggie scramble on toast', slot: 'breakfast', minutes: 10, icon: '',
+    items: [['tofu', 200], ['bread', 2], ['spinach', 50], ['salsa', 30]],
+    steps: ['Crumble tofu into a hot pan with turmeric, garlic powder, salt and pepper.', 'Stir in spinach until wilted.', 'Pile on toast, salsa on top.'] },
+  { id: 'plantoats', name: 'Peanut butter protein oats (plant)', slot: 'breakfast', minutes: 5, icon: '',
+    items: [['oats', 50], ['plantpro', 1], ['pb', 1], ['banana', 1], ['soymilk', 200]],
+    steps: ['Cook oats in soy milk, or soak overnight.', 'Stir in the protein powder.', 'Top with sliced banana and peanut butter.'] },
+  { id: 'chickpeawrap', name: 'Crispy tofu and chickpea wrap', slot: 'lunch', minutes: 10, icon: '',
+    items: [['tofu', 100], ['chickpeas', 150], ['tort', 1], ['hummus', 30], ['greens', 40], ['cuke', 50]],
+    steps: ['Pan-fry cubed tofu and chickpeas with paprika until crispy.', 'Spread hummus on the tortilla.', 'Fill with greens, cucumber, tofu and chickpeas, then roll.'] },
+  { id: 'hummus', name: 'Hummus, carrots and a protein shake', slot: 'snack', minutes: 2, icon: '',
+    items: [['hummus', 60], ['carrot', 150], ['plantpro', 1]], steps: ['Carrot sticks with hummus.', 'Shake the protein powder with water or soy milk.'] },
+  { id: 'tofustirfry', name: 'Tofu teriyaki stir-fry', slot: 'dinner', minutes: 15, icon: '',
+    items: [['tofu', 200], ['stirveg', 200], ['rice', 150], ['soy', 1], ['oil', 0.5]],
+    steps: ['Press and cube the tofu, sear until golden.', 'Add frozen veg, cook 5 minutes.', 'Soy sauce and garlic, serve over rice.'] },
+  { id: 'lentilbolo', name: 'Lentil bolognese pasta', slot: 'dinner', minutes: 20, icon: '',
+    items: [['pasta', 75], ['lentils', 150], ['marinara', 150], ['spinach', 50]],
+    steps: ['Boil pasta.', 'Simmer lentils in marinara with spinach for 5 minutes.', 'Toss together. Nutritional yeast on top if you like.'] },
   { id: 'choc', name: 'Dark chocolate, 2 squares', slot: 'treat', minutes: 0, icon: 'heart.fill',
     items: [['choc', 20]], steps: ['Eat slowly. It is part of the plan.'] },
   { id: 'flex', name: 'Planned flex meal out', slot: 'dinner', minutes: 0, icon: 'sparkles',
@@ -127,8 +151,18 @@ export const MEALS: Meal[] = [
 
 export const mealById = (id: string) => MEALS.find((m) => m.id === id)!;
 
+const macroCache = new Map<string, Macros>();
+
 export function macrosOf(meal: Meal): Macros {
   if (meal.fixed) return meal.fixed;
+  const hit = macroCache.get(meal.id);
+  if (hit) return hit;
+  const out = computeMacros(meal);
+  macroCache.set(meal.id, out);
+  return out;
+}
+
+function computeMacros(meal: Meal): Macros {
   const t = { kcal: 0, p: 0, c: 0, f: 0 };
   for (const [k, q] of meal.items) {
     const i = ING[k];
@@ -177,6 +211,6 @@ export function swapOptions(mealId: string): Meal[] {
 export function ingredientLabel(key: string, qty: number) {
   const i = ING[key];
   if (!i) return key;
-  const unit = i.unit === 'g' ? ' g' : i.unit ? ` ${i.unit}${qty > 1 && i.unit !== 'g' ? 's' : ''}` : '';
+  const unit = i.unit === 'g' || i.unit === 'ml' ? ` ${i.unit}` : i.unit ? ` ${i.unit}${qty > 1 ? 's' : ''}` : '';
   return `${i.name}, ${qty}${unit}`;
 }

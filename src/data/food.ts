@@ -44,6 +44,16 @@ export const FOOD = {
   idea: require('../../assets/food/idea.png'),
   ricecake: require('../../assets/food/ricecake.png'),
   nicecream: require('../../assets/food/nicecream.png'),
+  chickpeawrap: require('../../assets/food/chickpeawrap.png'),
+  lentilbolo: require('../../assets/food/lentilbolo.png'),
+  tofustirfry: require('../../assets/food/tofustirfry.png'),
+  goal: require('../../assets/food/goal.png'),
+  clock: require('../../assets/food/clock.png'),
+  wave: require('../../assets/food/wave.png'),
+  tofuscramble: require('../../assets/food/tofuscramble.png'),
+  hummus: require('../../assets/food/hummus.png'),
+  plant: require('../../assets/food/plant.png'),
+  plantoats: require('../../assets/food/oats.png'),
 } as const;
 
 export type FoodKey = keyof typeof FOOD;

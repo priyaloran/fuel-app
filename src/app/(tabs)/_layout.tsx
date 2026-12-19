@@ -1,7 +1,9 @@
+import { Redirect } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, Text, View } from 'react-native';
 
 import { Glyph, tap, type GlyphName } from '@/components/ui';
+import { useStore } from '@/lib/store';
 import { C, F } from '@/theme';
 
 const TABS: { name: string; title: string; glyph: GlyphName }[] = [
@@ -58,6 +60,9 @@ function PillBar({ state, navigateToTab, insets }: BottomTabBarProps) {
 }
 
 export default function TabLayout() {
+  const { state } = useStore();
+  // First open: the sign-up questionnaire comes before anything else.
+  if (!state.profile) return <Redirect href="/onboarding" />;
   return (
     <Tabs tabBar={(props) => <PillBar {...props} />} screenOptions={{ headerShown: false }}>
       {TABS.map((t) => (
