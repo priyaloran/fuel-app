@@ -1,15 +1,26 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Body, Card, Food3D, Glyph, H2, Header, Kicker, Screen, Small, TopBar, s, tap } from '@/components/ui';
+import { Body, Button, Card, Food3D, Glyph, H2, Kicker, Screen, Segmented, Small, Title, TopBar, s, tap } from '@/components/ui';
 import { MEALS, WEEK, dayIndex } from '@/data/plan';
-import { dateKey, hasLog, plannedTotal, thisWeek, useStore } from '@/lib/store';
+import { dateKey, hasLog, plannedMeals, plannedTotal, thisWeek, useStore } from '@/lib/store';
+import { buildWeek, nextMonday, weekKey } from '@/lib/taste';
 import { C, F } from '@/theme';
 
 export default function Week() {
-  const { state } = useStore();
-  const days = thisWeek();
+  const { state, update } = useStore();
+  const [which, setWhich] = useState<'this' | 'next'>('this');
+  const days = which === 'this' ? thisWeek() : thisWeek(nextMonday());
+  const custom = !!state.plans[weekKey(days[0])];
+  const build = () => update((st) => ({ ...st, plans: { ...st.plans, [weekKey(days[0])]: buildWeek(st, days[0]) } }));
+  const reset = () =>
+    update((st) => {
+      const plans = { ...st.plans };
+      delete plans[weekKey(days[0])];
+      return { ...st, plans };
+    });
   const todayKey = dateKey();
   const open = (d: Date) => {
     tap();
@@ -17,12 +28,21 @@ export default function Week() {
   };
   const loved = MEALS.filter((m) => state.ratings[m.id] === 'love');
   const nope = MEALS.filter((m) => state.ratings[m.id] === 'nope');
+  const recent = [...loved, ...nope].slice(0, 6);
   const range = `${days[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${days[6].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 
   return (
     <Screen>
       <TopBar pill={range} />
-      <Header kicker="Tap a day for photo + notes" title="This week" />
+      <Title style={{ fontSize: 40, lineHeight: 42, marginTop: 6 }}>{which === 'this' ? 'This week' : 'Next week'}</Title>
+      <Segmented
+        value={which}
+        onChange={setWhich}
+        options={[
+          { value: 'this', label: 'This week' },
+          { value: 'next', label: 'Next week' },
+        ]}
+      />
 
       <View style={[s.row, { justifyContent: 'space-between', gap: 4 }]}>
         {days.map((d) => {
@@ -75,7 +95,7 @@ export default function Week() {
                   <Glyph name="chevron" size={14} color={C.mute} />
                 </View>
                 <View style={[s.row, { gap: 6 }]}>
-                  {plan.meals.map((id, i) => (
+                  {plannedMeals(state, d).map((id, i) => (
                     <View key={i} style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
                       <Food3D id={id} size={28} bob={false} />
                     </View>
@@ -88,36 +108,40 @@ export default function Week() {
         })}
       </View>
 
-      <Card style={{ gap: 12 }}>
-        <View style={s.row}>
-          <Glyph name="starFill" size={20} color={C.accent} />
-          <H2 style={{ flex: 1 }}>Meals you loved</H2>
+      <Card lilac style={{ gap: 10 }}>
+        <Text style={{ color: C.onAccent, fontFamily: F.display, fontSize: 21, lineHeight: 25, textTransform: 'uppercase' }}>
+          {custom ? 'Built from your favorites' : 'Make this week more you'}
+        </Text>
+        <Body style={{ color: C.onAccent, fontFamily: F.semi, fontSize: 14 }}>
+          {custom
+            ? 'Loved meals come up more and “not for me” meals are out. Every day still hits your targets.'
+            : `Rebuild ${which === 'this' ? 'this' : 'next'} week around the meals you loved (${loved.length}) and without the ones you didn’t (${nope.length}).`}
+        </Body>
+        <View style={[s.row, { gap: 8 }]}>
+          <Button kind="dark" label={custom ? 'Rebuild' : 'Build it'} onPress={build} />
+          {custom ? <Button kind="dark" label="Standard plan" onPress={reset} /> : null}
         </View>
-        {loved.length ? (
-          <RatingRow ids={loved.map((m) => m.id)} names={loved.map((m) => m.name)} />
-        ) : (
-          <Small>Open any meal and tap “Loved it”. Loved meals get picked more often.</Small>
-        )}
-        <View style={{ height: 1, backgroundColor: C.line }} />
-        <View style={s.row}>
-          <Glyph name="nope" size={20} color={C.mute} />
-          <H2 style={{ flex: 1 }}>Not for you</H2>
-        </View>
-        {nope.length ? <RatingRow ids={nope.map((m) => m.id)} names={nope.map((m) => m.name)} /> : <Small>Nothing yet.</Small>}
       </Card>
-    </Screen>
-  );
-}
 
-function RatingRow({ ids, names }: { ids: string[]; names: string[] }) {
-  return (
-    <View style={{ gap: 8 }}>
-      {ids.map((id, i) => (
-        <Pressable key={id} onPress={() => router.push({ pathname: '/meal/[id]', params: { id } })} style={[s.row, { gap: 10 }]}>
-          <Food3D id={id} size={30} bob={false} />
-          <Body style={{ flex: 1, fontSize: 14 }}>{names[i]}</Body>
-        </Pressable>
-      ))}
-    </View>
+      <Pressable onPress={() => (tap(), router.push('/meals'))}>
+        <Card style={{ gap: 12 }}>
+          <View style={s.row}>
+            <Glyph name="starFill" size={20} color={C.accent} />
+            <H2 style={{ flex: 1, fontSize: 20 }}>My meals</H2>
+            <Glyph name="chevron" size={14} color={C.mute} />
+          </View>
+          {recent.length ? (
+            <View style={[s.row, { gap: 8 }]}>
+              {recent.map((m) => (
+                <View key={m.id} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: state.ratings[m.id] === 'love' ? C.accent : C.raised, alignItems: 'center', justifyContent: 'center', opacity: state.ratings[m.id] === 'love' ? 1 : 0.55 }}>
+                  <Food3D id={m.id} size={30} bob={false} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+          <Small>Loved, not for you, and recipes picked for you.</Small>
+        </Card>
+      </Pressable>
+    </Screen>
   );
 }

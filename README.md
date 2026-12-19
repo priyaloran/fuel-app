@@ -2,10 +2,11 @@
 
 A personal workout and nutrition app for iPhone, built with Expo (React Native).
 
-- **Home**: the FUEL wordmark and a daily quote. Tap the quote to jump into today.
-- **Today**: calories, protein, carbs and fat; why today's plan looks the way it does; today's workout and time; meals with little 3D food pictures (tap them); **My own meal** logging with what-changes advice; water, supplements and a quick check-in. The "Craving?" pill opens the craving check-in.
-- **Week**: day bubbles. Tap one to add a progress picture and notes and rate that day's meals. Meals you loved and ones that weren't for you.
-- **Grocery**: the week's shopping list by aisle, tick items off in the store.
+- **Home**: a greeting, your name big, and a daily quote. Tap the quote to jump into today.
+- **Today**: calories, protein, carbs and fat; why today's plan looks the way it does; today's workout and time; meals with little 3D food pictures (tap them); **My own meal**; **Change plans** (eating out, traveling, party, no time, missing groceries, late at work, date night, not hungry, extra hungry); water, supplements and a quick check-in. The "Craving?" pill opens the craving check-in, which includes an AI Coach pick that adjusts the rest of the day.
+- **Week**: this week and next week. Tap a day to add a progress picture and notes and rate that day's meals. Build a week from your favorites.
+- **My meals**: loved and not-for-you bubbles, recommended recipes based on what you loved, every recipe.
+- **Grocery**: built from the week's meals, by aisle, as picture tiles. This week or next week.
 - **You**: targets, workout time, reminders (breakfast, lunch, dinner, supplements, water, plus your own), Apple Health (CalAI data), craving patterns.
 
 The coach messages are rule-based for now. The AI coach comes later with a small server so the API key never sits in the app.

@@ -147,7 +147,14 @@ export default function Today() {
             </Pressable>
           </View>
         ))}
-        <Button label="My own meal" glyph="plus" kind="ghost" onPress={() => router.push('/own-meal')} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Button label="My own meal" glyph="plus" kind="ghost" onPress={() => router.push('/own-meal')} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button label="Change plans" kind="ghost" onPress={() => router.push('/change')} />
+          </View>
+        </View>
       </View>
 
       {/* Water and supplements */}

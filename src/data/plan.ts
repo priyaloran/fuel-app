@@ -6,7 +6,7 @@ export type Slot = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'treat';
 
 type Ingredient = { name: string; per: number; unit: string; m: [number, number, number, number] };
 
-const ING: Record<string, Ingredient> = {
+export const ING: Record<string, Ingredient> = {
   oats: { name: 'Rolled oats', per: 100, unit: 'g', m: [379, 13, 68, 6.5] },
   whey: { name: 'Whey protein', per: 1, unit: 'scoop', m: [120, 24, 3, 1.5] },
   yog: { name: 'Nonfat Greek yogurt', per: 100, unit: 'g', m: [59, 10.3, 3.6, 0.4] },
@@ -91,6 +91,33 @@ export const MEALS: Meal[] = [
   { id: 'fajita', name: 'Chicken fajita tacos', slot: 'dinner', minutes: 20, icon: 'fork.knife',
     items: [['chicken', 150], ['tort', 2], ['pepper', 1], ['salsa', 40], ['avo', 30]],
     steps: ['Slice chicken and pepper, season with fajita spice.', 'Sear 6 to 8 minutes.', 'Fill warm tortillas, top with salsa and avocado.'] },
+  { id: 'pancakes', name: 'Cottage cheese protein pancakes', slot: 'breakfast', minutes: 12, icon: '',
+    items: [['oats', 40], ['cott', 150], ['egg', 1], ['ewhite', 50], ['berries', 80]],
+    steps: ['Blend oats, cottage cheese, egg and egg whites until smooth.', 'Cook small pancakes in a nonstick pan, 2 minutes a side.', 'Top with warm berries.'] },
+  { id: 'brekburrito', name: 'Egg and black bean breakfast burrito', slot: 'breakfast', minutes: 10, icon: '',
+    items: [['egg', 2], ['ewhite', 100], ['tort', 1], ['beans', 40], ['salsa', 40], ['mozz', 15]],
+    steps: ['Scramble eggs and egg whites.', 'Warm the beans.', 'Fill the tortilla with eggs, beans, cheese and salsa, then roll.'] },
+  { id: 'smoothie', name: 'Berry protein smoothie', slot: 'breakfast', minutes: 3, icon: '',
+    items: [['whey', 1], ['banana', 1], ['berries', 100], ['yog', 150], ['oats', 20]],
+    steps: ['Blend everything with ice and a splash of water.', 'Drink it, or pour it in a bowl and add toppings.'] },
+  { id: 'salmonbowl', name: 'Salmon sushi rice bowl', slot: 'lunch', minutes: 10, icon: '',
+    items: [['salmon', 120], ['rice', 150], ['cuke', 80], ['avo', 30], ['soy', 1]],
+    steps: ['Bake or air-fry the salmon (or use leftovers).', 'Bowl: rice, flaked salmon, cucumber, avocado.', 'Soy sauce and sesame on top.'] },
+  { id: 'caesar', name: 'Chicken Caesar wrap', slot: 'lunch', minutes: 5, icon: '',
+    items: [['chicken', 150], ['tort', 1], ['greens', 60], ['mozz', 20], ['mayo', 1]],
+    steps: ['Slice the batch-cooked chicken.', 'Toss greens with light mayo, lemon, garlic and cheese.', 'Wrap it all in the tortilla.'] },
+  { id: 'tunabites', name: 'Tuna cucumber bites', slot: 'snack', minutes: 3, icon: '',
+    items: [['tuna', 100], ['cuke', 100], ['mayo', 1]], steps: ['Slice cucumber into rounds.', 'Mix tuna with light mayo and pepper, spoon on top.'] },
+  { id: 'eggsapple', name: 'Two boiled eggs and an apple', slot: 'snack', minutes: 1, icon: '',
+    items: [['egg', 2], ['apple', 1]], steps: ['Boil a batch of eggs on Sunday (9 minutes).', 'Grab two and an apple.'] },
+  { id: 'meatballs', name: 'Turkey meatballs and sweet potato', slot: 'dinner', minutes: 25, icon: '',
+    items: [['turkey', 140], ['sweetp', 200], ['marinara', 100], ['broc', 100]],
+    steps: ['Oven to 425°F. Roll seasoned turkey into 8 meatballs.', 'Roast with cubed sweet potato for 18 minutes, broccoli for the last 8.', 'Warm marinara and spoon over the meatballs.'] },
+  { id: 'friedrice', name: 'Shrimp egg fried rice', slot: 'dinner', minutes: 15, icon: '',
+    items: [['rice', 170], ['egg', 2], ['ewhite', 100], ['stirveg', 150], ['shrimp', 100], ['soy', 1], ['oil', 0.5]],
+    steps: ['Scramble eggs and whites, set aside.', 'Stir-fry veg and shrimp in the oil, 5 minutes.', 'Add cold rice, eggs and soy sauce. Fry 3 more minutes.'] },
+  { id: 'chocyog', name: 'Chocolate yogurt cup', slot: 'treat', minutes: 2, icon: '',
+    items: [['yog', 150], ['choc', 10], ['honey', 1]], steps: ['Chop the chocolate.', 'Stir it into the yogurt with honey. Freeze 20 minutes if you like it colder.'] },
   { id: 'choc', name: 'Dark chocolate, 2 squares', slot: 'treat', minutes: 0, icon: 'heart.fill',
     items: [['choc', 20]], steps: ['Eat slowly. It is part of the plan.'] },
   { id: 'flex', name: 'Planned flex meal out', slot: 'dinner', minutes: 0, icon: 'sparkles',
@@ -138,28 +165,6 @@ export const dayIndex = (d = new Date()) => (d.getDay() + 6) % 7;
 export const dayTotals = (day: Day) => sum(day.meals.map((id) => macrosOf(mealById(id))));
 
 export const DEFAULT_TARGETS: Macros = { kcal: 1900, p: 135, c: 200, f: 60 };
-
-export type GroceryItem = { id: string; aisle: string; name: string; amount: string; staple?: boolean };
-
-export const GROCERY: GroceryItem[] = [
-  ['Produce', 'Broccoli florets', '1 lb'], ['Produce', 'Baby spinach', '10 oz bag'], ['Produce', 'Mixed salad greens', '5 to 6 oz box'],
-  ['Produce', 'Avocados', '2'], ['Produce', 'Sweet potato', '1 large'], ['Produce', 'Bell pepper', '1'], ['Produce', 'Cucumber', '1'],
-  ['Produce', 'Apples', '4'], ['Produce', 'Bananas', '2'],
-  ['Meat and fish', 'Chicken breast', '1.3 lb'], ['Meat and fish', 'Ground turkey 93%', '2 × 1 lb packs'], ['Meat and fish', 'Salmon fillet', '1 (about 5 oz)'],
-  ['Frozen', 'Peeled shrimp', '1 lb bag'], ['Frozen', 'Stir-fry vegetables', '16 oz bag'], ['Frozen', 'Mixed berries', '20 oz bag'],
-  ['Dairy and eggs', 'Nonfat Greek yogurt', '32 oz tub'], ['Dairy and eggs', 'Low-fat cottage cheese', '16 oz tub'],
-  ['Dairy and eggs', 'Liquid egg whites', '16 oz carton'], ['Dairy and eggs', 'Eggs', 'half dozen'], ['Dairy and eggs', 'Shredded part-skim mozzarella', 'small bag'],
-  ['Bakery', 'Whole grain bread', '1 loaf'], ['Bakery', 'Whole wheat tortillas', '1 pack'],
-  ['Pantry', 'Microwave jasmine rice', '4 pouches'], ['Pantry', 'Tuna in water', '2 cans'], ['Pantry', 'Black beans', '1 can'],
-  ['Pantry', 'Whole wheat pasta', '1 box'], ['Pantry', 'Marinara sauce', '1 jar'], ['Pantry', 'Salsa', '1 jar'], ['Pantry', 'Dark chocolate 70%', '1 to 2 bars'],
-  ['Staples', 'Rolled oats', 'check'], ['Staples', 'Whey protein', 'check'], ['Staples', 'Chia seeds', 'check'], ['Staples', 'Peanut butter', 'check'],
-  ['Staples', 'Honey', 'check'], ['Staples', 'Light mayo', 'check'], ['Staples', 'Low-sodium soy sauce', 'check'], ['Staples', 'Olive oil', 'check'],
-].map(([aisle, name, amount]) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), aisle, name, amount, staple: aisle === 'Staples' }));
-
-export const AISLE_ICON: Record<string, string> = {
-  Produce: 'leaf.fill', 'Meat and fish': 'fish.fill', Frozen: 'snowflake', 'Dairy and eggs': 'oval.portrait.fill',
-  Bakery: 'birthday.cake.fill', Pantry: 'cabinet.fill', Staples: 'checklist',
-};
 
 /** Same-slot meal whose calories are closest to the one being swapped out. */
 export function swapOptions(mealId: string): Meal[] {

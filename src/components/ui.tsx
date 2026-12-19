@@ -269,3 +269,24 @@ export const s = StyleSheet.create({
 });
 
 export const fmtTime = (h: number, m: number) => `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+
+/** Two or three options in one pill, like This week / Next week. */
+export function Segmented<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', backgroundColor: C.surface, borderRadius: R.pill, padding: 4 }}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            onPress={() => (tap(), onChange(o.value))}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: R.pill, backgroundColor: on ? C.accent : 'transparent' }}>
+            <Text style={{ color: on ? C.onAccent : C.ink, fontFamily: F.bold, fontSize: 13 }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}

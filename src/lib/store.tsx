@@ -29,7 +29,8 @@ export type State = {
   checks: Record<string, DayCheck>; // date -> daily check-in
   workouts: Record<string, boolean>; // date -> workout done
   journal: Record<string, { photo?: string; notes?: string }>; // date -> progress photo and notes
-  grocery: Record<string, boolean>;
+  grocery: Record<string, boolean>; // `${monday}:${ingredient}` -> in the cart
+  plans: Record<string, string[][]>; // monday -> meal ids per day (built from your favorites)
   cravings: Craving[];
   targets: Macros;
   workoutTime: { hour: number; minute: number };
@@ -51,7 +52,7 @@ export const WATER_GOAL = 3; // bottles
 
 const KEY = 'fuel:v1';
 const initial: State = {
-  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, cravings: [],
+  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [],
   targets: DEFAULT_TARGETS, workoutTime: { hour: 18, minute: 0 }, reminders: false, alerts: DEFAULT_ALERTS, health: false,
 };
 
@@ -111,9 +112,15 @@ export function useStore() {
 }
 
 /** The day's planned meals, with swaps applied. */
+/** The week's base plan: one you built from favorites, or the standard week. */
+export function weekPlan(state: State, monday: Date): string[][] {
+  return state.plans[dateKey(monday)] ?? WEEK.map((d) => d.meals);
+}
+
 export function plannedMeals(state: State, date = new Date()) {
   const key = dateKey(date);
-  return WEEK[dayIndex(date)].meals.map((id, i) => state.swaps[`${key}:${i}`] ?? id);
+  const base = weekPlan(state, thisWeek(date)[0])[dayIndex(date)];
+  return base.map((id, i) => state.swaps[`${key}:${i}`] ?? id);
 }
 
 /** What the day adds up to if you eat everything planned, counting your own meals and what they replace. */

@@ -4,16 +4,16 @@ import { WEEK, dayIndex, macrosOf, mealById, type Macros } from '@/data/plan';
 import { addDays, dateKey, eatenMacros, hasLog, plannedMeals, plannedTotal, thisWeek, type DayCheck, type OwnMeal, type State } from '@/lib/store';
 
 export const QUOTES = [
-  'Consistency beats intensity. Every single time.',
-  'The next meal is the win. Not the perfect week.',
-  'You don’t have to earn food. You fuel the work.',
-  'Strong is built on boring days done well.',
-  'One big day is one day. Tomorrow is just normal.',
-  'Eat like someone who trains. Because you do.',
-  'Show up at 80% today. That’s how 100% happens.',
-  'Discipline is remembering what you want most.',
-  'Small plates of progress add up to a whole new you.',
-  'Feed the athlete, not the guilt.',
+  'Progress, not perfection.',
+  'Be consistent, not extreme.',
+  'Strong is a habit.',
+  'Fuel the body you’re building.',
+  'Do it for how you’ll feel.',
+  'Show up. Eat well. Repeat.',
+  'Discipline is self-respect.',
+  'Your future self is watching.',
+  'Small steps. Every day.',
+  'Make it simple. Make it daily.',
 ];
 
 export const quoteOfDay = (d = new Date()) => {

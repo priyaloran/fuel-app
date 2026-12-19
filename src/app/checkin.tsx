@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Body, Button, Card, Chip, Food3D, Glyph, H2, Kicker, Num, Small, Title, s, tap } from '@/components/ui';
-import { WEEK, dayIndex, macrosOf, mealById } from '@/data/plan';
-import { useStore, type Craving } from '@/lib/store';
+import { macrosOf, mealById } from '@/data/plan';
+import { coachPick, type CoachPick } from '@/lib/craving';
+import { plannedMeals, useStore, type Craving, type State } from '@/lib/store';
 import { C, F } from '@/theme';
 
 const WANTS = ['Sweet', 'Salty', 'Crunchy', 'Something big', 'Just bored'];
@@ -35,19 +36,57 @@ function Scale({ label, value, onChange, low, high }: { label: string; value: nu
 }
 
 export default function CheckIn() {
-  const { update } = useStore();
+  const { state, update } = useStore();
+  const [coach, setCoach] = useState<CoachPick | null>(null);
   const [hunger, setHunger] = useState(3);
   const [stress, setStress] = useState(3);
   const [sleep, setSleep] = useState(7);
   const [want, setWant] = useState('Sweet');
-  const snackId = WEEK[dayIndex()].meals.find((id) => mealById(id).slot === 'snack') ?? 'yogbowl';
+  const snackId = plannedMeals(state).find((id) => mealById(id).slot === 'snack') ?? 'yogbowl';
   const snack = mealById(snackId);
 
-  const save = (choice: Craving['choice']) => {
-    update((st) => ({ ...st, cravings: [...st.cravings, { at: new Date().toISOString(), hunger, stress, sleep, want, choice }] }));
+  const save = (choice: Craving['choice'] | 'own', apply?: (st: State) => State) => {
+    const entry = { at: new Date().toISOString(), hunger, stress, sleep, want, choice: choice === 'own' ? 'none' : choice } as Craving;
+    update((st) => {
+      const next = { ...st, cravings: [...st.cravings, entry] };
+      return apply ? apply(next) : next;
+    });
     router.back();
-    if (choice === 'coach') router.push('/own-meal');
+    if (choice === 'own') router.push('/own-meal');
   };
+
+  if (coach) {
+    const p = coach.pick;
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 22, paddingTop: 30, gap: 18, paddingBottom: 60 }}>
+        <View style={{ alignItems: 'center', gap: 6 }}>
+          <Food3D id="sparkles" size={52} />
+          <Kicker style={{ color: C.accent }}>AI Coach recommendation</Kicker>
+        </View>
+        <View style={{ backgroundColor: C.accent, borderRadius: 30, padding: 20, gap: 12, alignItems: 'center' }}>
+          <Food3D id={p.pic} size={110} />
+          <Text style={{ color: C.onAccent, fontFamily: F.display, fontSize: 22, lineHeight: 26, textAlign: 'center', textTransform: 'uppercase' }}>{p.name}</Text>
+          <Kicker style={{ color: C.onAccent }}>
+            {p.kcal} kcal · {p.p}P {p.c}C {p.f}F
+          </Kicker>
+          <Body style={{ color: C.onAccent, textAlign: 'center', fontFamily: F.semi }}>{p.why}</Body>
+        </View>
+        <Card style={{ gap: 10 }}>
+          <H2>How today changes</H2>
+          {coach.changes.map((c) => (
+            <View key={c} style={[s.row, { alignItems: 'flex-start', gap: 10 }]}>
+              <View style={{ marginTop: 2 }}>
+                <Glyph name="check" size={16} color={C.accent} stroke={2.6} />
+              </View>
+              <Body style={{ flex: 1, fontSize: 14 }}>{c}</Body>
+            </View>
+          ))}
+        </Card>
+        <Button label="Do it" onPress={() => save('coach', coach.apply)} />
+        <Button label="Show me the other options" kind="ghost" onPress={() => setCoach(null)} />
+      </ScrollView>
+    );
+  }
 
   const tired = sleep < 6;
   const hungry = hunger >= 4;
@@ -89,9 +128,10 @@ export default function CheckIn() {
 
       <View style={{ gap: 10 }}>
         <H2 style={{ fontSize: 16 }}>Pick one</H2>
+        <Option icon="sparkles" title="AI Coach recommendation" detail={`A ${want.toLowerCase()} pick that fits, and today adjusts around it`} onPress={() => setCoach(coachPick(state, want, hunger))} highlight />
         <Option icon={snack.id} title={`Have your planned snack now`} detail={`${snack.name} · ${macrosOf(snack).kcal} kcal`} onPress={() => save('snack')} />
         <Option icon="water" title="Wait 10 minutes with water" detail="Then decide. Either answer is fine." onPress={() => save('wait')} />
-        <Option icon="ownmeal" title="Eat something else and log it" detail="See what shifts so you stay on track" onPress={() => save('coach')} />
+        <Option icon="ownmeal" title="Eat something else and log it" detail="See what shifts so you stay on track" onPress={() => save('own')} />
       </View>
 
       <Button label="Just log it" kind="ghost" onPress={() => save('none')} />
@@ -99,22 +139,22 @@ export default function CheckIn() {
   );
 }
 
-function Option({ icon, title, detail, onPress }: { icon: string; title: string; detail: string; onPress: () => void }) {
+function Option({ icon, title, detail, onPress, highlight }: { icon: string; title: string; detail: string; onPress: () => void; highlight?: boolean }) {
   return (
     <Pressable
       onPress={() => {
         tap();
         onPress();
       }}
-      style={[s.row, { backgroundColor: C.surface, borderRadius: 20, padding: 14 }]}>
-      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
+      style={[s.row, { backgroundColor: highlight ? C.accent : C.surface, borderRadius: 22, padding: 14 }]}>
+      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: highlight ? C.onAccent : C.raised, alignItems: 'center', justifyContent: 'center' }}>
         <Food3D id={icon} size={32} bob={false} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Body style={{ fontFamily: F.bold }}>{title}</Body>
-        <Small style={{ fontSize: 12 }}>{detail}</Small>
+        <Body style={{ fontFamily: F.bold, color: highlight ? C.onAccent : C.ink }}>{title}</Body>
+        <Small style={{ fontSize: 12, color: highlight ? C.onAccent : C.mute }}>{detail}</Small>
       </View>
-      <Glyph name="chevron" size={14} color={C.mute} />
+      <Glyph name="chevron" size={14} color={highlight ? C.onAccent : C.mute} />
     </Pressable>
   );
 }

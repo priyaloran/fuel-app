@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Display, Glyph, Kicker, TopBar, tap } from '@/components/ui';
-import { WEEK, dayIndex } from '@/data/plan';
 import { quoteOfDay } from '@/lib/coach';
 import { C, F } from '@/theme';
 
@@ -11,7 +10,6 @@ import { C, F } from '@/theme';
 export default function Home() {
   const insets = useSafeAreaInsets();
   const now = new Date();
-  const day = WEEK[dayIndex(now)];
   const pill = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
   return (
@@ -19,8 +17,8 @@ export default function Home() {
       <TopBar pill={pill} />
 
       <View style={{ alignItems: 'center', marginTop: 44, gap: 4 }}>
-        <Kicker style={{ color: C.accent, fontSize: 12 }}>Your plan</Kicker>
-        <Display size={92}>FUEL</Display>
+        <Kicker style={{ color: C.accent, fontSize: 12 }}>{greeting(now)}</Kicker>
+        <Display size={104}>PRI</Display>
       </View>
 
       <Pressable
@@ -38,10 +36,10 @@ export default function Home() {
           borderRadius: 30,
           padding: 24,
           justifyContent: 'space-between',
+          gap: 20,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         })}>
-        <Kicker style={{ color: C.onAccent }}>{`${day.name} · ${day.training}`}</Kicker>
-        <Text style={{ color: C.accentDeep, fontFamily: F.display, fontSize: 34, lineHeight: 38, letterSpacing: -0.6, textTransform: 'uppercase' }}>
+        <Text style={{ color: C.accentDeep, fontFamily: F.display, fontSize: 44, lineHeight: 46, letterSpacing: -0.6, textTransform: 'uppercase' }}>
           {quoteOfDay(now)}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: C.onAccent, borderRadius: 999, paddingVertical: 12, paddingHorizontal: 18 }}>
@@ -52,3 +50,5 @@ export default function Home() {
     </View>
   );
 }
+
+const greeting = (d: Date) => (d.getHours() < 12 ? 'Good morning' : d.getHours() < 17 ? 'Good afternoon' : 'Good evening');
