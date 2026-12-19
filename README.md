@@ -14,7 +14,21 @@ The coach messages are rule-based for now. The AI coach comes later with a small
 CalAI meals arrive through Apple Health. Reminders are scheduled on the phone, so they need no server.
 Data stays on the phone.
 
-## Run it on your iPhone
+## Try it free with Expo Go (no Apple Developer account)
+
+Everything works except Apple Health (CalAI sync), which needs the paid account and a development build.
+
+1. On your iPhone, install **Expo Go** from the App Store.
+2. On your Mac, install Node.js LTS from [nodejs.org](https://nodejs.org).
+3. Download this repo (GitHub → Code → Download ZIP, then unzip), open Terminal in that folder and run:
+   ```bash
+   npm install
+   npx expo start --go
+   ```
+4. Scan the QR code with the iPhone camera. Fuel opens in Expo Go. Keep the Mac and phone on the same Wi-Fi
+   (or run `npx expo start --go --tunnel` if it won't connect).
+
+## Run it on your iPhone (full app with Apple Health)
 
 You need: a Mac, your iPhone, an [Apple Developer account](https://developer.apple.com/programs/) ($99/year) and a free [Expo account](https://expo.dev/signup).
 
