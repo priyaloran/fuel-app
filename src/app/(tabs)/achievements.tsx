@@ -1,10 +1,9 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { Cupcake } from '@/components/cupcake';
-import { Bar, Body, Button, Card, Chip, Glyph, H2, Kicker, Small, Title, s, tap } from '@/components/ui';
-import { CHEAT_EVERY, MILESTONES, PART_LABEL, TREATS, dayParts, stats, statusOf, type DayParts } from '@/lib/achievements';
+import { Cupcake, LOOKS } from '@/components/cupcake';
+import { Bar, Body, Button, Card, Chip, Glyph, H2, Kicker, Screen, Small, Title, TopBar, s, tap } from '@/components/ui';
+import { CHEAT_CHOICES, MILESTONES, PART_LABEL, TREATS, dayParts, stats, statusOf, type DayParts } from '@/lib/achievements';
 import { addDays, dateKey, fromKey, useStore } from '@/lib/store';
 import { C, F, R } from '@/theme';
 
@@ -20,6 +19,11 @@ export default function Achievements() {
   const [day, setDay] = useState(dateKey(addDays(now, 1)));
   const [treats, setTreats] = useState<string[]>([]);
   const [note, setNote] = useState('');
+  const [help, setHelp] = useState(false);
+  const every = state.cheatEvery;
+  // The hero cupcake is the one from your highest milestone.
+  const reached = MILESTONES.filter((m) => st.best >= m).length;
+  const look = Math.max(0, reached - 1);
 
   const upcoming = Object.entries(state.cheatDays)
     .filter(([k]) => k >= dateKey(now))
@@ -45,41 +49,49 @@ export default function Achievements() {
   const grid = Array.from({ length: 28 }, (_, i) => addDays(monday, i));
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 22, paddingTop: 30, gap: 18, paddingBottom: 60 }}>
-      <View style={{ gap: 6 }}>
-        <View style={s.row}>
-          <Kicker style={{ flex: 1 }}>{st.total} consistent days so far</Kicker>
-          <Button label="Done" kind="ghost" onPress={() => router.back()} />
-        </View>
-        <Title style={{ fontSize: 34, lineHeight: 38 }}>Achievements</Title>
-      </View>
+    <Screen>
+      <Modal visible={help} transparent animationType="fade" onRequestClose={() => setHelp(false)}>
+        <Pressable onPress={() => setHelp(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 22 }}>
+          <Pressable onPress={() => {}} style={{ backgroundColor: C.surface, borderRadius: R.card, padding: 20, gap: 10, maxWidth: 440, width: '100%', alignSelf: 'center' }}>
+            <View style={s.row}>
+              <H2 style={{ flex: 1 }}>Today counts when</H2>
+              <Small>{Object.values(parts).filter(Boolean).length}/5</Small>
+            </View>
+            {(Object.keys(PART_LABEL) as (keyof DayParts)[]).map((k) => (
+              <View key={k} style={[s.row, { gap: 10 }]}>
+                <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: parts[k] ? C.accent : C.raised }}>
+                  {parts[k] ? <Glyph name="check" size={13} color={C.onAccent} stroke={3} /> : null}
+                </View>
+                <Body style={{ flex: 1, fontSize: 14, color: parts[k] ? C.ink : C.mute }}>{PART_LABEL[k]}</Body>
+              </View>
+            ))}
+            <Small style={{ fontSize: 12 }}>Cravings you handle with your snack, a wait or the coach’s pick still count.</Small>
+            <Button label="Got it" kind="ghost" onPress={() => setHelp(false)} />
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      <TopBar pill={`${st.total} consistent days`} />
+      <Title style={{ fontSize: 34, lineHeight: 38, marginTop: 6 }}>Achievements</Title>
 
       {/* Streak */}
       <View style={{ backgroundColor: C.accent, borderRadius: R.card, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <Cupcake size={96} lit={st.streak > 0} />
+        <Cupcake size={104} lit={st.streak > 0} look={look} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ color: C.onAccent, fontFamily: F.display, fontSize: 56, lineHeight: 58 }}>{st.streak}</Text>
-          <Text style={{ color: C.onAccent, fontFamily: F.heavy, fontSize: 13, letterSpacing: 1 }}>DAY STREAK</Text>
+          <View style={[s.row, { gap: 8 }]}>
+            <Text style={{ color: C.onAccent, fontFamily: F.heavy, fontSize: 13, letterSpacing: 1 }}>DAY STREAK</Text>
+            <Pressable
+              onPress={() => (tap(), setHelp(true))}
+              hitSlop={10}
+              accessibilityLabel="What counts as a consistent day"
+              style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: C.onAccent, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: C.accent, fontFamily: F.heavy, fontSize: 13 }}>?</Text>
+            </Pressable>
+          </View>
           <Small style={{ color: C.onAccent, fontSize: 12 }}>Best {st.best} · Total {st.total}</Small>
         </View>
       </View>
-
-      {/* Today */}
-      <Card style={{ gap: 10 }}>
-        <View style={s.row}>
-          <H2 style={{ flex: 1 }}>Today counts when</H2>
-          <Small>{Object.values(parts).filter(Boolean).length}/5</Small>
-        </View>
-        {(Object.keys(PART_LABEL) as (keyof DayParts)[]).map((k) => (
-          <View key={k} style={[s.row, { gap: 10 }]}>
-            <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: parts[k] ? C.accent : C.raised }}>
-              {parts[k] ? <Glyph name="check" size={13} color={C.onAccent} stroke={3} /> : null}
-            </View>
-            <Body style={{ flex: 1, fontSize: 14, color: parts[k] ? C.ink : C.mute }}>{PART_LABEL[k]}</Body>
-          </View>
-        ))}
-        <Small style={{ fontSize: 12 }}>Cravings you handle with your snack, a wait or the coach’s pick still count.</Small>
-      </Card>
 
       {/* Cheat days */}
       <Card style={{ gap: 12 }}>
@@ -88,14 +100,24 @@ export default function Achievements() {
           <Kicker style={{ color: C.accent }}>{st.available} to plan</Kicker>
         </View>
         <Small style={{ fontSize: 13 }}>
-          Every {CHEAT_EVERY} consistent days earns a cheat day. You plan it, you enjoy it, and it never breaks your streak. No making up for it the next day.
+          {every > 0
+            ? `Every ${every} consistent days earns a cheat day. You plan it, you enjoy it, and it never breaks your streak. No making up for it the next day.`
+            : 'Cheat days are off. Pick how often you want one below.'}
         </Small>
-        <View style={{ gap: 6 }}>
-          <Bar value={CHEAT_EVERY - st.toNext} goal={CHEAT_EVERY} color={C.accent} />
-          <Small style={{ fontSize: 12 }}>
-            {st.toNext} more consistent {st.toNext === 1 ? 'day' : 'days'} to the next one
-          </Small>
+        <Kicker style={{ color: C.ink }}>One every</Kicker>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {CHEAT_CHOICES.map((n) => (
+            <Chip key={n} small label={n ? `${n} days` : 'Off'} on={every === n} onPress={() => update((x) => ({ ...x, cheatEvery: n }))} />
+          ))}
         </View>
+        {every > 0 ? (
+          <View style={{ gap: 6 }}>
+            <Bar value={every - st.toNext} goal={every} color={C.accent} />
+            <Small style={{ fontSize: 12 }}>
+              {st.toNext} more consistent {st.toNext === 1 ? 'day' : 'days'} to the next one
+            </Small>
+          </View>
+        ) : null}
 
         {upcoming.map(([k, c]) => (
           <View key={k} style={[s.row, { backgroundColor: C.raised, borderRadius: 20, padding: 12, gap: 12 }]}>
@@ -181,17 +203,18 @@ export default function Achievements() {
       <Card style={{ gap: 12 }}>
         <H2>Milestones</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {MILESTONES.map((m) => {
-            const hit = st.best >= m || st.total >= m;
+          {MILESTONES.map((m, i) => {
+            const hit = st.best >= m;
             return (
               <View key={m} style={{ width: '30%', flexGrow: 1, alignItems: 'center', gap: 4, paddingVertical: 12, borderRadius: 20, backgroundColor: hit ? C.accent : C.raised }}>
-                <Text style={{ fontFamily: F.display, fontSize: 24, color: hit ? C.onAccent : C.mute }}>{m}</Text>
+                <Cupcake size={52} look={i % LOOKS.length} lit={hit} dim={!hit} />
+                <Text style={{ fontFamily: F.display, fontSize: 22, color: hit ? C.onAccent : C.mute }}>{m}</Text>
                 <Text style={{ fontFamily: F.bold, fontSize: 11, color: hit ? C.onAccent : C.mute }}>{m === 1 ? 'DAY' : 'DAYS'}</Text>
               </View>
             );
           })}
         </View>
       </Card>
-    </ScrollView>
+    </Screen>
   );
 }

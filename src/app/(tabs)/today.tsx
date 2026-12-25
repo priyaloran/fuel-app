@@ -62,7 +62,7 @@ export default function Today() {
       {fromHealth ? <Small style={{ marginTop: -8, textAlign: 'center', fontSize: 12 }}>Totals from CalAI through Apple Health</Small> : null}
 
       {cheat ? (
-        <Pressable onPress={() => (tap(), router.push('/achievements'))}>
+        <Pressable onPress={() => (tap(), router.navigate('/achievements'))}>
           <View style={{ backgroundColor: C.white, borderRadius: 28, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <Cupcake size={58} />
             <View style={{ flex: 1, gap: 3 }}>

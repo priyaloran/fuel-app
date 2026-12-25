@@ -8,8 +8,8 @@ A personal workout and nutrition app for iPhone, built with Expo (React Native).
 - **Week**: this week and next week. Tap a day to add a progress picture and notes and rate that day's meals.
 - **My meals**: loved and not-for-you bubbles, recommended recipes based on what you loved, every recipe.
 - **Grocery**: built from the week's meals, by aisle, as picture tiles. This week or next week.
-- **You**: Achievements, your profile, AI coach on/off, retake the questionnaire, daily check-in, My meals, targets (meals resize to match), workout time, reminders, Apple Health (CalAI data), craving patterns.
-- **Achievements**: a streak of consistent days (meals or macros, workout, supplements, water, no off-plan cravings). Every 7 consistent days earns a cheat day that you plan yourself; it never breaks the streak. Milestones and a 4-week calendar, with a birthday cupcake.
+- **You**: your profile, AI coach on/off, retake the questionnaire, daily check-in, My meals, targets (meals resize to match), workout time, reminders, Apple Health (CalAI data), craving patterns.
+- **Wins (Achievements tab)**: a streak of consistent days (tap ? to see what counts: meals or macros, workout, supplements, water, no off-plan cravings). You choose how often a cheat day is earned (every 7 to 60 consistent days, or off); you plan it yourself and it never breaks the streak. Milestones each have their own cupcake, plus a 4-week calendar.
 
 The coach messages are rule-based for now. The AI coach comes later with a small server so the API key never sits in the app.
 

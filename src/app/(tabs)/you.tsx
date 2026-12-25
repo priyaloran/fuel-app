@@ -3,10 +3,8 @@ import { useState } from 'react';
 import { Pressable, Switch, TextInput, View } from 'react-native';
 
 import { CheckInCard } from '@/components/checkin-card';
-import { Cupcake } from '@/components/cupcake';
 import { Body, Button, Card, Food3D, Glyph, H2, Header, Kicker, Screen, Small, Stepper, TopBar, fmtTime, s, tap } from '@/components/ui';
 import { DEFAULT_TARGETS, MEALS, type Macros } from '@/data/plan';
-import { stats } from '@/lib/achievements';
 import { connectHealth } from '@/lib/health';
 import { disableReminders, scheduleReminders } from '@/lib/notifications';
 import { cravingPatterns } from '@/lib/patterns';
@@ -33,7 +31,6 @@ export default function You() {
   const [label, setLabel] = useState('');
   const [time, setTime] = useState({ hour: 10, minute: 0 });
   const patterns = cravingPatterns(state.cravings);
-  const wins = stats(state);
   const rated = MEALS.filter((m) => state.ratings[m.id]).sort((a, b) => Number(state.ratings[b.id] === 'love') - Number(state.ratings[a.id] === 'love')).slice(0, 6);
 
   const setTarget = (k: keyof Macros, v: string) => {
@@ -76,24 +73,8 @@ export default function You() {
   return (
     <Screen>
       <TopBar />
-      <Header kicker="Profile, achievements, check-in" title="You" />
+      <Header kicker="Profile, check-in, settings" title="You" />
 
-      {/* Achievements */}
-      <Pressable onPress={() => (tap(), router.push('/achievements'))} accessibilityLabel="Open achievements">
-        <View style={{ backgroundColor: C.accent, borderRadius: 28, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Cupcake size={62} lit={wins.streak > 0} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Kicker style={{ color: C.onAccent }}>Achievements</Kicker>
-            <H2 style={{ color: C.onAccent }}>
-              {wins.streak} day streak
-            </H2>
-            <Small style={{ color: C.onAccent, fontSize: 12 }}>
-              {wins.available > 0 ? `${wins.available} cheat day${wins.available > 1 ? 's' : ''} to plan` : `${wins.toNext} more days to your next cheat day`}
-            </Small>
-          </View>
-          <Glyph name="chevron" size={16} color={C.onAccent} />
-        </View>
-      </Pressable>
 
       {state.profile ? (
         <Card style={{ gap: 12 }}>

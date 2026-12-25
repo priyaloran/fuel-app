@@ -37,6 +37,7 @@ export type State = {
   plans: Record<string, string[][]>; // monday -> meal ids per day (built from your favorites)
   cravings: Craving[];
   cheatDays: Record<string, CheatDay>; // date -> your curated cheat day
+  cheatEvery: number; // consistent days per earned cheat day (you choose; 0 = off)
   targets: Macros;
   workoutTime: { hour: number; minute: number };
   reminders: boolean; // master switch
@@ -58,7 +59,7 @@ export const WATER_GOAL = 3; // bottles
 
 const KEY = 'fuel:v1';
 const initial: State = {
-  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [], cheatDays: {},
+  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [], cheatDays: {}, cheatEvery: 30,
   targets: DEFAULT_TARGETS, workoutTime: { hour: 18, minute: 0 }, reminders: false, alerts: DEFAULT_ALERTS, health: false, profile: null,
 };
 

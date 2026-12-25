@@ -2,15 +2,17 @@ import { Redirect } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, Text, View } from 'react-native';
 
+import { Cupcake } from '@/components/cupcake';
 import { Glyph, tap, type GlyphName } from '@/components/ui';
 import { useStore } from '@/lib/store';
 import { C, F } from '@/theme';
 
-const TABS: { name: string; title: string; glyph: GlyphName }[] = [
+const TABS: { name: string; title: string; glyph: GlyphName | 'cupcake' }[] = [
   { name: 'index', title: 'Home', glyph: 'home' },
   { name: 'today', title: 'Today', glyph: 'today' },
   { name: 'week', title: 'Week', glyph: 'week' },
   { name: 'grocery', title: 'Grocery', glyph: 'cart' },
+  { name: 'achievements', title: 'Wins', glyph: 'cupcake' },
   { name: 'you', title: 'You', glyph: 'user' },
 ];
 
@@ -49,7 +51,13 @@ function PillBar({ state, navigateToTab, insets }: BottomTabBarProps) {
                 navigateToTab(route.key);
               }}
               style={{ flex: 1, alignItems: 'center', gap: 3, paddingVertical: 9, borderRadius: 28, backgroundColor: on ? C.accent : 'transparent' }}>
-              <Glyph name={tab.glyph} size={19} color={on ? C.onAccent : C.ink} />
+              {tab.glyph === 'cupcake' ? (
+                <View style={{ height: 19, justifyContent: 'center' }}>
+                  <Cupcake size={16} lit={false} />
+                </View>
+              ) : (
+                <Glyph name={tab.glyph} size={19} color={on ? C.onAccent : C.ink} />
+              )}
               <Text style={{ color: on ? C.onAccent : C.ink, fontFamily: F.bold, fontSize: 11 }}>{tab.title}</Text>
             </Pressable>
           );

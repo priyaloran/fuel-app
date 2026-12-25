@@ -13,8 +13,8 @@ export const PART_LABEL: Record<keyof DayParts, string> = {
   cravings: 'No off-plan cravings',
 };
 
-/** One cheat day for every this-many consistent days. */
-export const CHEAT_EVERY = 7;
+/** Choices for how often a cheat day is earned, in consistent days. 0 = no cheat days. */
+export const CHEAT_CHOICES = [7, 14, 21, 30, 60, 0];
 
 export const MILESTONES = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365];
 
@@ -105,7 +105,8 @@ export function stats(state: State, now = new Date()): Stats {
     }
     streak = run;
   }
-  const earned = Math.floor(total / CHEAT_EVERY);
+  const every = state.cheatEvery;
+  const earned = every > 0 ? Math.floor(total / every) : 0;
   const planned = Object.keys(state.cheatDays).length;
-  return { streak, best, total, earned, planned, available: Math.max(0, earned - planned), toNext: CHEAT_EVERY - (total % CHEAT_EVERY) };
+  return { streak, best, total, earned, planned, available: Math.max(0, earned - planned), toNext: every > 0 ? every - (total % every) : 0 };
 }
