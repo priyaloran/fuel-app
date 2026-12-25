@@ -5,6 +5,7 @@ import { Body, Button, Card, Chip, Food3D, H2, Kicker, Num, Small, Title, s } fr
 import { SLOT_LABEL, ingredientLabel, macrosOf, mealById, scaleQty, swapOptions } from '@/data/plan';
 import { fits } from '@/lib/profile';
 import { dateKey, portionFor, scaleMacros, useStore } from '@/lib/store';
+import { rateMeal, refreshNextWeek } from '@/lib/taste';
 import { C, F } from '@/theme';
 
 export default function MealSheet() {
@@ -29,13 +30,7 @@ export default function MealSheet() {
     router.back();
   };
 
-  const rate = (r: 'love' | 'nope') =>
-    update((st) => {
-      const ratings = { ...st.ratings };
-      if (ratings[id] === r) delete ratings[id];
-      else ratings[id] = r;
-      return { ...st, ratings };
-    });
+  const rate = (r: 'love' | 'nope') => update((st) => rateMeal(st, id, r));
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 22, paddingTop: 30, gap: 18, paddingBottom: 60 }}>
@@ -108,6 +103,21 @@ export default function MealSheet() {
         </View>
       ) : null}
 
+      {meal.source ? (
+        <Button
+          label={meal.source === 'ai' ? 'Remove this AI recipe' : 'Delete my recipe'}
+          kind="ghost"
+          glyph="trash"
+          onPress={() => {
+            router.back();
+            update((st) => {
+              const ratings = { ...st.ratings };
+              delete ratings[id];
+              return refreshNextWeek({ ...st, ratings, myMeals: st.myMeals.filter((x) => x.id !== id) });
+            });
+          }}
+        />
+      ) : null}
       <Button label="Done" onPress={() => router.back()} kind="ghost" />
     </ScrollView>
   );

@@ -62,6 +62,8 @@ export type Meal = {
   items: [keyof typeof ING, number][];
   steps: string[];
   fixed?: Macros; // for meals without a recipe (flex meal)
+  pic?: string; // picture id for your own and AI recipes
+  source?: 'mine' | 'ai'; // recipes you added or the coach wrote
 };
 
 export const MEALS: Meal[] = [
@@ -149,7 +151,21 @@ export const MEALS: Meal[] = [
     steps: ['Pick the place and the order earlier in the day.', 'Eat it slowly and enjoy it.', 'Tomorrow is a normal day. No making up for it.'] },
 ];
 
-export const mealById = (id: string) => MEALS.find((m) => m.id === id)!;
+const MISSING: Meal = { id: 'missing-meal', name: 'Removed recipe', slot: 'snack', minutes: 0, icon: '', items: [], steps: [], fixed: { kcal: 0, p: 0, c: 0, f: 0 } };
+
+export const mealById = (id: string) => MEALS.find((m) => m.id === id) ?? { ...MISSING, id };
+
+/**
+ * Your own and AI-written recipes live in app state; this puts them in the library
+ * so planning, swaps, grocery and macros treat them like any other recipe.
+ */
+export function registerCustomMeals(list: Meal[]) {
+  for (let i = MEALS.length - 1; i >= 0; i--) if (MEALS[i].source) MEALS.splice(i, 1);
+  for (const m of list) {
+    macroCache.delete(m.id);
+    MEALS.push(m);
+  }
+}
 
 const macroCache = new Map<string, Macros>();
 

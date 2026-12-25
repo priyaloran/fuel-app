@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Body, Button, Card, Food3D, Glyph, H2, Kicker, Small, Title, s, tap } from '@/components/ui';
 import { MEALS, SLOT_LABEL, macrosOf, type Meal } from '@/data/plan';
+import { fits } from '@/lib/profile';
 import { useStore } from '@/lib/store';
 import { buildWeek, nextMonday, recommendations, weekKey } from '@/lib/taste';
 import { C, F } from '@/theme';
@@ -15,7 +16,10 @@ export default function MealsCatalog() {
   const loved = MEALS.filter((m) => state.ratings[m.id] === 'love');
   const nope = MEALS.filter((m) => state.ratings[m.id] === 'nope');
   const recs = recommendations(state, 4);
-  const unrated = MEALS.filter((m) => !state.ratings[m.id] && !m.fixed);
+  // Only recipes that fit your diet and dislikes; the rest are tucked away.
+  const unrated = MEALS.filter((m) => !state.ratings[m.id] && !m.fixed && fits(m, state.profile));
+  const hidden = MEALS.filter((m) => !m.fixed && !fits(m, state.profile)).length;
+  const mine = MEALS.filter((m) => m.source);
   const open = (id: string) => (tap(), router.push({ pathname: '/meal/[id]', params: { id } }));
 
   const build = () => {
@@ -30,6 +34,23 @@ export default function MealsCatalog() {
         <Kicker>{loved.length} loved · {nope.length} not for you · {MEALS.length - 1} recipes</Kicker>
         <Title style={{ fontSize: 40, lineHeight: 42 }}>My meals</Title>
       </View>
+
+      <View style={[s.row, { gap: 8 }]}>
+        <View style={{ flex: 1 }}>
+          <Button label="Add a recipe" glyph="plus" onPress={() => router.push('/recipe-new')} />
+        </View>
+      </View>
+
+      {mine.length ? (
+        <View style={{ gap: 12 }}>
+          <H2 style={{ fontSize: 20 }}>Your recipes</H2>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 }}>
+            {mine.map((m) => (
+              <Bubble key={m.id} meal={m} ring={C.accent} onPress={() => open(m.id)} />
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       <Section title="Loved" glyph="starFill" empty="Tap the star on any meal you enjoyed. They’ll show up here and in your future weeks.">
         {loved.map((m) => (
@@ -82,6 +103,7 @@ export default function MealsCatalog() {
 
       <View style={{ gap: 12 }}>
         <H2 style={{ fontSize: 20 }}>Haven’t rated yet</H2>
+        {hidden ? <Small style={{ fontSize: 12, marginTop: -6 }}>{hidden} recipes don’t fit your diet or dislikes, so they’re hidden and never planned.</Small> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 }}>
           {unrated.map((m) => (
             <Bubble key={m.id} meal={m} onPress={() => open(m.id)} />

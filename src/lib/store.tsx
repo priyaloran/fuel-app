@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { DEFAULT_TARGETS, WEEK, dayIndex, macrosOf, mealById, sum, type Macros } from '@/data/plan';
+import { DEFAULT_TARGETS, WEEK, dayIndex, macrosOf, mealById, registerCustomMeals, sum, type Macros, type Meal } from '@/data/plan';
 import { isRest, type Profile } from '@/lib/profile';
 
 export type Craving = {
@@ -37,6 +37,7 @@ export type State = {
   plans: Record<string, string[][]>; // monday -> meal ids per day (built from your favorites)
   cravings: Craving[];
   cheatDays: Record<string, CheatDay>; // date -> your curated cheat day
+  myMeals: Meal[]; // recipes you added or the coach wrote
   cheatEvery: number; // consistent days per earned cheat day (you choose; 0 = off)
   targets: Macros;
   workoutTime: { hour: number; minute: number };
@@ -59,7 +60,7 @@ export const WATER_GOAL = 3; // bottles
 
 const KEY = 'fuel:v1';
 const initial: State = {
-  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [], cheatDays: {}, cheatEvery: 30,
+  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [], cheatDays: {}, myMeals: [], cheatEvery: 30,
   targets: DEFAULT_TARGETS, workoutTime: { hour: 18, minute: 0 }, reminders: false, alerts: DEFAULT_ALERTS, health: false, profile: null,
 };
 
@@ -106,6 +107,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loaded.current) AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
   }, [state]);
+
+  // Keep your own recipes in the shared library before anything reads it.
+  registerCustomMeals(state.myMeals);
 
   const update = useCallback((fn: (s: State) => State) => setState(fn), []);
   const value = useMemo(() => ({ state, ready, update }), [state, ready, update]);

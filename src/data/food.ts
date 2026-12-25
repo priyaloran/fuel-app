@@ -1,3 +1,5 @@
+import { MEALS } from '@/data/plan';
+
 // Little 3D food pictures (Microsoft Fluent Emoji, MIT licence).
 export const FOOD = {
   oats: require('../../assets/food/oats.png'),
@@ -57,4 +59,12 @@ export const FOOD = {
 } as const;
 
 export type FoodKey = keyof typeof FOOD;
-export const foodPic = (id: string) => FOOD[(id in FOOD ? id : 'ownmeal') as FoodKey];
+export const foodPic = (id: string) => {
+  if (id in FOOD) return FOOD[id as FoodKey];
+  // Your own and AI recipes carry the picture you picked.
+  const pic = MEALS.find((m) => m.id === id)?.pic;
+  return FOOD[(pic && pic in FOOD ? pic : 'ownmeal') as FoodKey];
+};
+
+/** Pictures you can pick for your own recipes. */
+export const RECIPE_PICS = ['oats', 'pancakes', 'eggtoast', 'smoothie', 'yogbowl', 'burrito', 'tunawrap', 'salmonbowl', 'caesar', 'stirfry', 'teriyaki', 'bolognese', 'friedrice', 'fajita', 'tofustirfry', 'hummus', 'shake', 'choc', 'nicecream', 'popcorn'];

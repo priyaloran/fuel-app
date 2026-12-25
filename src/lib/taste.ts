@@ -95,3 +95,20 @@ export function buildWeek(state: State, monday: Date): string[][] {
 
 export const weekKey = (monday: Date) => dateKey(monday);
 export const SLOT_ORDER: Slot[] = ['breakfast', 'lunch', 'snack', 'dinner', 'treat'];
+
+/**
+ * Rate a meal and let next week follow: next week's plan is rebuilt around what you love
+ * and without what you don't. This week stays as it is so today doesn't shuffle.
+ */
+export function rateMeal(state: State, id: string, r: 'love' | 'nope'): State {
+  const ratings = { ...state.ratings };
+  if (ratings[id] === r) delete ratings[id];
+  else ratings[id] = r;
+  return refreshNextWeek({ ...state, ratings });
+}
+
+export function refreshNextWeek(state: State): State {
+  if (!state.profile) return state;
+  const mon = nextMonday();
+  return { ...state, plans: { ...state.plans, [weekKey(mon)]: buildWeek(state, mon) } };
+}

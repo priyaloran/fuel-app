@@ -6,6 +6,7 @@ import { Body, Button, Card, Food3D, Glyph, H2, Kicker, Small, Title, s, tap } f
 import { SLOT_LABEL, WEEK, dayIndex, mealById } from '@/data/plan';
 import { pickProgressPhoto } from '@/lib/photos';
 import { eatenMacros, fromKey, hasLog, mealMacros, plannedMeals, useStore, workoutFor } from '@/lib/store';
+import { rateMeal } from '@/lib/taste';
 import { C, F } from '@/theme';
 
 /** One day: progress picture, notes, and that day's meals with a quick rating. */
@@ -21,13 +22,7 @@ export default function DaySheet() {
   const setEntry = (patch: { photo?: string; notes?: string }) =>
     update((st) => ({ ...st, journal: { ...st.journal, [date]: { ...(st.journal[date] ?? {}), ...patch } } }));
 
-  const rate = (id: string, r: 'love' | 'nope') =>
-    update((st) => {
-      const ratings = { ...st.ratings };
-      if (ratings[id] === r) delete ratings[id];
-      else ratings[id] = r;
-      return { ...st, ratings };
-    });
+  const rate = (id: string, r: 'love' | 'nope') => update((st) => rateMeal(st, id, r));
 
   const addPhoto = async () => {
     tap();

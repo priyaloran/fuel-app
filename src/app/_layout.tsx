@@ -43,6 +43,7 @@ function Gate() {
       <Stack.Screen name="day/[date]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="change" options={{ presentation: 'modal' }} />
       <Stack.Screen name="meals" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="recipe-new" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }
