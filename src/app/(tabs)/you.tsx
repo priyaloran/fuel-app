@@ -102,6 +102,17 @@ export default function You() {
         </Card>
       ) : null}
 
+      <Pressable onPress={() => (tap(), router.push('/account'))} accessibilityLabel="Account and backup">
+        <Card style={[s.row, { gap: 12 }]}>
+          <Glyph name="user" size={20} color={C.accent} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <H2>Account and backup</H2>
+            <Small style={{ fontSize: 12 }}>Sign in to back up your data and turn on the AI coach</Small>
+          </View>
+          <Glyph name="chevron" size={14} color={C.mute} />
+        </Card>
+      </Pressable>
+
       <CheckInCard />
 
       <Pressable onPress={() => (tap(), router.push('/meals'))} accessibilityLabel="Open my meals">

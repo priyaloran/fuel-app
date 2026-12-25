@@ -16,6 +16,14 @@ The coach messages are rule-based for now. The AI coach comes later with a small
 CalAI meals arrive through Apple Health. Reminders are scheduled on the phone, so they need no server.
 Data stays on the phone.
 
+## Your own install
+
+The full step-by-step (Supabase, the AI coach server, putting it on your iPhone) is in [SETUP.md](SETUP.md).
+
+- `supabase/migrations`: the backup table (one row per person, locked to that person).
+- `supabase/functions/coach`: the AI coach (chat and recipe writing) with Claude. The Anthropic key lives in Supabase secrets.
+- Without a `.env`, the app runs fully offline and the AI parts say how to turn them on.
+
 ## Try it free with Expo Go (no Apple Developer account)
 
 Everything works except Apple Health (CalAI sync), which needs the paid account and a development build.
@@ -69,6 +77,8 @@ npx eas-cli@latest submit --platform ios
 - `src/data/plan.ts`: meals, ingredients, the week, grocery list. Macros are computed from ingredients.
 - `src/lib/profile.ts`: questionnaire answers, target math, diet filters, training week.
 - `src/app/onboarding.tsx`: the questionnaire screens.
+- `src/lib/ai.ts`, `src/lib/supabase.ts`, `src/lib/sync.ts`: AI coach calls, sign-in and cloud backup.
+- `src/app/coach.tsx`, `src/app/account.tsx`, `src/app/recipe-new.tsx`: coach chat, account, add a recipe.
 - `src/lib/store.tsx`: app state saved on the phone.
 - `src/lib/health.ts`: Apple Health reads.
 - `src/lib/notifications.ts`: daily reminders.

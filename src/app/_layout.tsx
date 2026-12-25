@@ -44,6 +44,8 @@ function Gate() {
       <Stack.Screen name="change" options={{ presentation: 'modal' }} />
       <Stack.Screen name="meals" options={{ presentation: 'modal' }} />
       <Stack.Screen name="recipe-new" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="coach" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="account" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }

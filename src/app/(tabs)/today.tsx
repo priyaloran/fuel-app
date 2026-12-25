@@ -164,6 +164,7 @@ export default function Today() {
             <Button label="Change plans" kind="ghost" onPress={() => router.push('/change')} />
           </View>
         </View>
+        {state.profile?.coach !== 'none' ? <Button label="Ask your coach" glyph="star" kind="dark" onPress={() => router.push('/coach')} /> : null}
       </View>
 
       {/* Water and supplements */}

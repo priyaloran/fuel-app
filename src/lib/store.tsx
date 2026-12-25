@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { DEFAULT_TARGETS, WEEK, dayIndex, macrosOf, mealById, registerCustomMeals, sum, type Macros, type Meal } from '@/data/plan';
 import { isRest, type Profile } from '@/lib/profile';
+import { supabase } from '@/lib/supabase';
+import { pull, push } from '@/lib/sync';
 
 export type Craving = {
   at: string; // ISO time
@@ -38,6 +40,7 @@ export type State = {
   cravings: Craving[];
   cheatDays: Record<string, CheatDay>; // date -> your curated cheat day
   myMeals: Meal[]; // recipes you added or the coach wrote
+  chat: { role: 'user' | 'assistant'; text: string }[]; // your conversation with the AI coach
   cheatEvery: number; // consistent days per earned cheat day (you choose; 0 = off)
   targets: Macros;
   workoutTime: { hour: number; minute: number };
@@ -60,7 +63,7 @@ export const WATER_GOAL = 3; // bottles
 
 const KEY = 'fuel:v1';
 const initial: State = {
-  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [], cheatDays: {}, myMeals: [], cheatEvery: 30,
+  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [], cheatDays: {}, myMeals: [], chat: [], cheatEvery: 30,
   targets: DEFAULT_TARGETS, workoutTime: { hour: 18, minute: 0 }, reminders: false, alerts: DEFAULT_ALERTS, health: false, profile: null,
 };
 
@@ -107,6 +110,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loaded.current) AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
   }, [state]);
+
+  // Cloud backup (only when Supabase is set up and you're signed in).
+  const fromCloud = useRef(false);
+  const latest = useRef(state);
+  latest.current = state;
+  useEffect(() => {
+    if (!supabase || !ready) return;
+    const restore = async () => {
+      const remote = await pull().catch(() => null);
+      if (remote) {
+        fromCloud.current = true;
+        setState({ ...initial, ...remote });
+      } else {
+        push(latest.current).catch(() => {});
+      }
+    };
+    restore();
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN') restore();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [ready]);
+  useEffect(() => {
+    if (!supabase || !ready) return;
+    if (fromCloud.current) {
+      fromCloud.current = false;
+      return;
+    }
+    const t = setTimeout(() => push(state).catch(() => {}), 2500);
+    return () => clearTimeout(t);
+  }, [state, ready]);
 
   // Keep your own recipes in the shared library before anything reads it.
   registerCustomMeals(state.myMeals);

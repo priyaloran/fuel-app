@@ -1,18 +1,43 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Body, Button, Card, Food3D, Glyph, H2, Kicker, Small, Title, s, tap } from '@/components/ui';
 import { MEALS, SLOT_LABEL, macrosOf, type Meal } from '@/data/plan';
+import { aiRecipes } from '@/lib/ai';
 import { fits } from '@/lib/profile';
 import { useStore } from '@/lib/store';
-import { buildWeek, nextMonday, recommendations, weekKey } from '@/lib/taste';
+import { buildWeek, nextMonday, recommendations, refreshNextWeek, weekKey } from '@/lib/taste';
 import { C, F } from '@/theme';
 
 /** Your meal catalog: what you loved, what you didn't, and what to try next. */
 export default function MealsCatalog() {
   const { state, update } = useStore();
   const [built, setBuilt] = useState(false);
+  const [ideas, setIdeas] = useState<(Meal & { why: string })[]>([]);
+  const [thinking, setThinking] = useState(false);
+  const [aiMsg, setAiMsg] = useState('');
+
+  const getIdeas = async () => {
+    tap();
+    setThinking(true);
+    setAiMsg('');
+    try {
+      const list = await aiRecipes(state);
+      setIdeas(list);
+      if (!list.length) setAiMsg('No recipes came back. Try again.');
+    } catch (e) {
+      setAiMsg(e instanceof Error ? e.message : 'Something went wrong.');
+    } finally {
+      setThinking(false);
+    }
+  };
+  const keep = (m: Meal & { why: string }) => {
+    tap();
+    const { why: _why, ...meal } = m;
+    update((st) => refreshNextWeek({ ...st, myMeals: [...st.myMeals, meal], ratings: { ...st.ratings, [meal.id]: 'love' } }));
+    setIdeas((x) => x.filter((y) => y.id !== m.id));
+  };
   const loved = MEALS.filter((m) => state.ratings[m.id] === 'love');
   const nope = MEALS.filter((m) => state.ratings[m.id] === 'nope');
   const recs = recommendations(state, 4);
@@ -37,9 +62,42 @@ export default function MealsCatalog() {
 
       <View style={[s.row, { gap: 8 }]}>
         <View style={{ flex: 1 }}>
-          <Button label="Add a recipe" glyph="plus" onPress={() => router.push('/recipe-new')} />
+          <Button label="Add recipe" glyph="plus" onPress={() => router.push('/recipe-new')} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button label={thinking ? 'Writing…' : 'AI recipes'} glyph="star" kind="dark" onPress={getIdeas} />
         </View>
       </View>
+      {thinking ? <ActivityIndicator color={C.accent} /> : null}
+      {aiMsg ? <Small style={{ textAlign: 'center', color: C.accent }}>{aiMsg}</Small> : null}
+      {ideas.map((m) => {
+        const mm = macrosOf(m);
+        return (
+          <Card key={m.id} style={{ gap: 10 }}>
+            <View style={[s.row, { gap: 12 }]}>
+              <View style={{ width: 60, height: 60, borderRadius: 20, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
+                <Food3D id={m.pic ?? 'ownmeal'} size={44} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Kicker style={{ fontSize: 10, color: C.accent }}>New from your coach · {SLOT_LABEL[m.slot]}</Kicker>
+                <Body style={{ fontFamily: F.bold }}>{m.name}</Body>
+                <Small style={{ fontSize: 12 }}>
+                  {mm.kcal} kcal · {mm.p} g protein · {m.minutes} min
+                </Small>
+              </View>
+            </View>
+            <Small style={{ fontSize: 13 }}>{m.why}</Small>
+            <View style={[s.row, { gap: 8 }]}>
+              <View style={{ flex: 1 }}>
+                <Button label="Keep it" onPress={() => keep(m)} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button label="Skip" kind="ghost" onPress={() => setIdeas((x) => x.filter((y) => y.id !== m.id))} />
+              </View>
+            </View>
+          </Card>
+        );
+      })}
 
       {mine.length ? (
         <View style={{ gap: 12 }}>
