@@ -2,8 +2,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Switch, TextInput, View } from 'react-native';
 
-import { Body, Button, Card, Glyph, H2, Header, Kicker, Screen, Small, Stepper, TopBar, fmtTime, s, tap } from '@/components/ui';
-import { DEFAULT_TARGETS, type Macros } from '@/data/plan';
+import { CheckInCard } from '@/components/checkin-card';
+import { Cupcake } from '@/components/cupcake';
+import { Body, Button, Card, Food3D, Glyph, H2, Header, Kicker, Screen, Small, Stepper, TopBar, fmtTime, s, tap } from '@/components/ui';
+import { DEFAULT_TARGETS, MEALS, type Macros } from '@/data/plan';
+import { stats } from '@/lib/achievements';
 import { connectHealth } from '@/lib/health';
 import { disableReminders, scheduleReminders } from '@/lib/notifications';
 import { cravingPatterns } from '@/lib/patterns';
@@ -30,6 +33,8 @@ export default function You() {
   const [label, setLabel] = useState('');
   const [time, setTime] = useState({ hour: 10, minute: 0 });
   const patterns = cravingPatterns(state.cravings);
+  const wins = stats(state);
+  const rated = MEALS.filter((m) => state.ratings[m.id]).sort((a, b) => Number(state.ratings[b.id] === 'love') - Number(state.ratings[a.id] === 'love')).slice(0, 6);
 
   const setTarget = (k: keyof Macros, v: string) => {
     const n = parseInt(v.replace(/\D/g, ''), 10);
@@ -71,7 +76,24 @@ export default function You() {
   return (
     <Screen>
       <TopBar />
-      <Header kicker="Profile, targets, reminders" title="You" />
+      <Header kicker="Profile, achievements, check-in" title="You" />
+
+      {/* Achievements */}
+      <Pressable onPress={() => (tap(), router.push('/achievements'))} accessibilityLabel="Open achievements">
+        <View style={{ backgroundColor: C.accent, borderRadius: 28, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Cupcake size={62} lit={wins.streak > 0} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Kicker style={{ color: C.onAccent }}>Achievements</Kicker>
+            <H2 style={{ color: C.onAccent }}>
+              {wins.streak} day streak
+            </H2>
+            <Small style={{ color: C.onAccent, fontSize: 12 }}>
+              {wins.available > 0 ? `${wins.available} cheat day${wins.available > 1 ? 's' : ''} to plan` : `${wins.toNext} more days to your next cheat day`}
+            </Small>
+          </View>
+          <Glyph name="chevron" size={16} color={C.onAccent} />
+        </View>
+      </Pressable>
 
       {state.profile ? (
         <Card style={{ gap: 12 }}>
@@ -99,10 +121,32 @@ export default function You() {
         </Card>
       ) : null}
 
+      <CheckInCard />
+
+      <Pressable onPress={() => (tap(), router.push('/meals'))} accessibilityLabel="Open my meals">
+        <Card style={{ gap: 12 }}>
+          <View style={s.row}>
+            <Glyph name="starFill" size={20} color={C.accent} />
+            <H2 style={{ flex: 1 }}>My meals</H2>
+            <Glyph name="chevron" size={14} color={C.mute} />
+          </View>
+          {rated.length ? (
+            <View style={[s.row, { gap: 8 }]}>
+              {rated.map((m) => (
+                <View key={m.id} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: state.ratings[m.id] === 'love' ? C.accent : C.raised, alignItems: 'center', justifyContent: 'center', opacity: state.ratings[m.id] === 'love' ? 1 : 0.55 }}>
+                  <Food3D id={m.id} size={30} bob={false} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+          <Small>Loved, not for you, and recipes picked for you.</Small>
+        </Card>
+      </Pressable>
+
       <Card style={{ gap: 12 }}>
         <View style={s.row}>
           <H2 style={{ flex: 1 }}>Daily targets</H2>
-          <Small>Same every day</Small>
+          <Small>Meals resize to match</Small>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {FIELDS.map(([k, name, unit]) => (

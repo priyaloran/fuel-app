@@ -208,6 +208,15 @@ export function swapOptions(mealId: string): Meal[] {
     .sort((a, b) => Math.abs(macrosOf(a).kcal - k) - Math.abs(macrosOf(b).kcal - k));
 }
 
+/** An ingredient amount at a portion size: grams and ml to the nearest 5, counted things to the nearest half. */
+export function scaleQty(key: string, qty: number, x: number) {
+  if (x === 1) return qty;
+  const i = ING[key];
+  const raw = qty * x;
+  if (i && (i.unit === 'g' || i.unit === 'ml')) return Math.max(5, Math.round(raw / 5) * 5);
+  return Math.max(0.5, Math.round(raw * 2) / 2);
+}
+
 export function ingredientLabel(key: string, qty: number) {
   const i = ING[key];
   if (!i) return key;

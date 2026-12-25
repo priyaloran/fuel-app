@@ -62,9 +62,13 @@ const SHOP: Record<string, Shop> = {
 export type GroceryItem = { key: string; name: string; aisle: Aisle; pic: string; amount: string; staple: boolean };
 
 /** Shopping list for a week of meal ids (one list of ids per day). */
-export function groceryFor(week: string[][]): GroceryItem[] {
+/** Shopping list for a week of meals. `portions` gives each day's portion size (1 = recipe as written). */
+export function groceryFor(week: string[][], portions: number[] = []): GroceryItem[] {
   const total: Record<string, number> = {};
-  for (const day of week) for (const id of day) for (const [k, q] of mealById(id).items) total[k] = (total[k] ?? 0) + q;
+  week.forEach((day, d) => {
+    const x = portions[d] ?? 1;
+    for (const id of day) for (const [k, q] of mealById(id).items) total[k] = (total[k] ?? 0) + q * x;
+  });
   return Object.entries(total)
     .map(([key, q]) => {
       const shop = SHOP[key] ?? { aisle: 'Pantry' as Aisle, pic: 'can', amount: () => '' };

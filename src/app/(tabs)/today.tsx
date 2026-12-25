@@ -4,11 +4,11 @@ import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Body, Button, Card, Check, Chip, Food3D, Glyph, H2, Header, Kicker, MacroBar, Ring, Screen, Small, TopBar, fmtTime, s, tap } from '@/components/ui';
+import { Cupcake } from '@/components/cupcake';
 import { FOOD } from '@/data/food';
-import { SLOT_LABEL, SLOT_TIME, macrosOf, mealById, type Macros } from '@/data/plan';
-import { CHECK_QS, checkReply, whyToday } from '@/lib/coach';
+import { SLOT_LABEL, SLOT_TIME, mealById, type Macros } from '@/data/plan';
 import { todayFromHealth } from '@/lib/health';
-import { SUPPLEMENTS, WATER_GOAL, dateKey, eatenMacros, isRestDay, plannedMeals, useStore, workoutFor, type DayCheck } from '@/lib/store';
+import { SUPPLEMENTS, WATER_GOAL, dateKey, eatenMacros, isRestDay, mealMacros, plannedMeals, portionFor, useStore, workoutFor } from '@/lib/store';
 import { C, F } from '@/theme';
 
 export default function Today() {
@@ -17,7 +17,8 @@ export default function Today() {
   const now = new Date();
   const key = dateKey(now);
   const training = workoutFor(state, now);
-  const coachOn = state.profile?.coach !== 'none';
+  const portion = portionFor(state, now);
+  const cheat = state.cheatDays[key];
   const meals = plannedMeals(state);
   const own = state.own[key] ?? [];
   const replaced = new Set(own.map((o) => o.replaces));
@@ -42,7 +43,6 @@ export default function Today() {
 
   const water = state.water[key] ?? 0;
   const supps = state.supps[key] ?? [];
-  const check = state.checks[key] ?? ({} as Partial<DayCheck>);
   const rest = isRestDay(state, now);
 
   return (
@@ -61,15 +61,17 @@ export default function Today() {
       </Card>
       {fromHealth ? <Small style={{ marginTop: -8, textAlign: 'center', fontSize: 12 }}>Totals from CalAI through Apple Health</Small> : null}
 
-      {/* Why today looks like this */}
-      {coachOn ? (
-        <Card lilac style={{ gap: 10 }}>
-        <View style={s.row}>
-          <Image source={FOOD.sparkles} style={{ width: 28, height: 28 }} />
-          <Kicker style={{ color: C.onAccent, flex: 1 }}>Why today’s plan</Kicker>
-        </View>
-        <Body style={{ color: C.onAccent, fontFamily: F.semi }}>{whyToday(state, now)}</Body>
-      </Card>
+      {cheat ? (
+        <Pressable onPress={() => (tap(), router.push('/achievements'))}>
+          <View style={{ backgroundColor: C.white, borderRadius: 28, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Cupcake size={58} />
+            <View style={{ flex: 1, gap: 3 }}>
+              <Kicker style={{ color: C.accentDeep }}>Cheat day · you earned it</Kicker>
+              <Body style={{ color: C.onAccent, fontFamily: F.bold }}>{[...cheat.treats, cheat.note].filter(Boolean).join(' · ') || 'Your day, your way.'}</Body>
+              <Small style={{ color: '#5B4A63', fontSize: 12 }}>Enjoy it. Tomorrow is a normal day, no making up for it.</Small>
+            </View>
+          </View>
+        </Pressable>
       ) : null}
 
       {/* Workout */}
@@ -90,13 +92,17 @@ export default function Today() {
       {/* Meals */}
       <View style={[s.row, { marginTop: 6 }]}>
         <Title2>Today’s meals</Title2>
-        <Small style={{ fontSize: 12 }}>Tap a picture</Small>
       </View>
+      {portion !== 1 ? (
+        <Small style={{ marginTop: -6, fontSize: 12 }}>
+          Portions {portion > 1 ? 'up' : 'down'} {Math.round(Math.abs(portion - 1) * 100)}% to match your {t.kcal.toLocaleString()} kcal target
+        </Small>
+      ) : null}
       <View style={{ gap: 10 }}>
         {meals.map((id, i) => {
           if (replaced.has(i)) return null;
           const meal = mealById(id);
-          const mm = macrosOf(meal);
+          const mm = mealMacros(state, id, now);
           const done = eaten.includes(id);
           const rating = state.ratings[id];
           return (
@@ -208,35 +214,6 @@ export default function Today() {
         </View>
       </Card>
 
-      {/* Daily check-in */}
-      <Card style={{ gap: 14 }}>
-        <View style={s.row}>
-          <Image source={FOOD.mood} style={{ width: 28, height: 28 }} />
-          <H2 style={{ flex: 1 }}>Check-in</H2>
-          <Small>10 seconds</Small>
-        </View>
-        {CHECK_QS.map((q) => (
-          <View key={q.key} style={{ gap: 8 }}>
-            <Kicker style={{ color: C.ink }}>{q.q}</Kicker>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {q.options.map((o) => (
-                <Chip
-                  key={o}
-                  small
-                  label={o}
-                  on={check[q.key] === o}
-                  onPress={() => update((st) => ({ ...st, checks: { ...st.checks, [key]: { ...(st.checks[key] ?? {}), [q.key]: o } as DayCheck } }))}
-                />
-              ))}
-            </View>
-          </View>
-        ))}
-        {check.mood || check.energy || check.body ? (
-          <View style={{ backgroundColor: C.raised, borderRadius: 18, padding: 14 }}>
-            <Body style={{ fontFamily: F.semi }}>{checkReply(check)}</Body>
-          </View>
-        ) : null}
-      </Card>
     </Screen>
   );
 }

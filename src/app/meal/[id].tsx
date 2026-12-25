@@ -2,16 +2,18 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
 import { Body, Button, Card, Chip, Food3D, H2, Kicker, Num, Small, Title, s } from '@/components/ui';
-import { SLOT_LABEL, ingredientLabel, macrosOf, mealById, swapOptions } from '@/data/plan';
+import { SLOT_LABEL, ingredientLabel, macrosOf, mealById, scaleQty, swapOptions } from '@/data/plan';
 import { fits } from '@/lib/profile';
-import { dateKey, useStore } from '@/lib/store';
+import { dateKey, portionFor, scaleMacros, useStore } from '@/lib/store';
 import { C, F } from '@/theme';
 
 export default function MealSheet() {
   const { id, index } = useLocalSearchParams<{ id: string; index?: string }>();
   const { state, update } = useStore();
   const meal = mealById(id);
-  const m = macrosOf(meal);
+  // Opened from today's plan: show it at today's portion size.
+  const portion = index !== undefined && !meal.fixed ? portionFor(state) : 1;
+  const m = scaleMacros(macrosOf(meal), portion);
   const rating = state.ratings[id];
   // Loved meals first, "not for me" meals never offered.
   const swaps =
@@ -76,9 +78,10 @@ export default function MealSheet() {
       {meal.items.length ? (
         <Card style={{ gap: 8 }}>
           <H2>Ingredients</H2>
+          {portion !== 1 ? <Small style={{ fontSize: 12 }}>Sized for your target ({Math.round(portion * 100)}% of the recipe)</Small> : null}
           {meal.items.map(([k, q]) => (
             <Body key={k} style={{ fontSize: 14 }}>
-              {ingredientLabel(k, q)}
+              {ingredientLabel(k, scaleQty(k, q, portion))}
             </Body>
           ))}
         </Card>

@@ -3,9 +3,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Body, Button, Card, Food3D, Glyph, H2, Kicker, Small, Title, s, tap } from '@/components/ui';
-import { SLOT_LABEL, WEEK, dayIndex, macrosOf, mealById } from '@/data/plan';
+import { SLOT_LABEL, WEEK, dayIndex, mealById } from '@/data/plan';
 import { pickProgressPhoto } from '@/lib/photos';
-import { eatenMacros, fromKey, hasLog, plannedMeals, useStore, workoutFor } from '@/lib/store';
+import { eatenMacros, fromKey, hasLog, mealMacros, plannedMeals, useStore, workoutFor } from '@/lib/store';
 import { C, F } from '@/theme';
 
 /** One day: progress picture, notes, and that day's meals with a quick rating. */
@@ -93,7 +93,7 @@ export default function DaySheet() {
                 <Body style={{ fontSize: 14 }} numberOfLines={1}>
                   {meal.name}
                 </Body>
-                <Small style={{ fontSize: 11 }}>{macrosOf(meal).kcal} kcal</Small>
+                <Small style={{ fontSize: 11 }}>{mealMacros(state, meal.id, d).kcal} kcal</Small>
               </View>
               <Pressable onPress={() => (tap(), rate(id, 'love'))} hitSlop={8} accessibilityLabel={`Loved ${meal.name}`}>
                 <Glyph name={r === 'love' ? 'starFill' : 'star'} size={24} color={r === 'love' ? C.accent : C.mute} />

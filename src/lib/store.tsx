@@ -20,6 +20,9 @@ export type Reminder = { id: string; label: string; hour: number; minute: number
 
 export type DayCheck = { mood: string; energy: string; body: string };
 
+/** A cheat day you earned with a milestone and planned yourself. */
+export type CheatDay = { treats: string[]; note: string };
+
 export type State = {
   eaten: Record<string, string[]>; // date -> meal ids ticked off
   swaps: Record<string, string>; // `${date}:${index}` -> replacement meal id
@@ -33,6 +36,7 @@ export type State = {
   grocery: Record<string, boolean>; // `${monday}:${ingredient}` -> in the cart
   plans: Record<string, string[][]>; // monday -> meal ids per day (built from your favorites)
   cravings: Craving[];
+  cheatDays: Record<string, CheatDay>; // date -> your curated cheat day
   targets: Macros;
   workoutTime: { hour: number; minute: number };
   reminders: boolean; // master switch
@@ -54,7 +58,7 @@ export const WATER_GOAL = 3; // bottles
 
 const KEY = 'fuel:v1';
 const initial: State = {
-  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [],
+  eaten: {}, swaps: {}, own: {}, ratings: {}, water: {}, supps: {}, checks: {}, workouts: {}, journal: {}, grocery: {}, plans: {}, cravings: [], cheatDays: {},
   targets: DEFAULT_TARGETS, workoutTime: { hour: 18, minute: 0 }, reminders: false, alerts: DEFAULT_ALERTS, health: false, profile: null,
 };
 
@@ -125,13 +129,39 @@ export function plannedMeals(state: State, date = new Date()) {
   return base.map((id, i) => state.swaps[`${key}:${i}`] ?? id);
 }
 
+/**
+ * Portion size for a day, so the planned meals add up to your calorie target.
+ * Change the target and every recipe scales with it (flex meals stay as they are).
+ */
+export function portionFor(state: State, date = new Date()): number {
+  let fixed = 0;
+  let scalable = 0;
+  for (const id of plannedMeals(state, date)) {
+    const m = mealById(id);
+    if (m.fixed) fixed += m.fixed.kcal;
+    else scalable += macrosOf(m).kcal;
+  }
+  if (!scalable) return 1;
+  const r = (state.targets.kcal - fixed) / scalable;
+  return Math.round(Math.min(1.6, Math.max(0.7, r)) * 20) / 20;
+}
+
+export const scaleMacros = (m: Macros, x: number): Macros =>
+  x === 1 ? m : { kcal: Math.round(m.kcal * x), p: Math.round(m.p * x), c: Math.round(m.c * x), f: Math.round(m.f * x) };
+
+/** A meal's macros at that day's portion size. */
+export function mealMacros(state: State, id: string, date = new Date()): Macros {
+  const m = mealById(id);
+  return m.fixed ? m.fixed : scaleMacros(macrosOf(m), portionFor(state, date));
+}
+
 /** What the day adds up to if you eat everything planned, counting your own meals and what they replace. */
 export function plannedTotal(state: State, date = new Date(), extra?: OwnMeal) {
   const own = [...(state.own[dateKey(date)] ?? []), ...(extra ? [extra] : [])];
   const replaced = new Set(own.map((o) => o.replaces).filter((i): i is number => i !== null));
   const plan = plannedMeals(state, date)
     .filter((_, i) => !replaced.has(i))
-    .map((id) => macrosOf(mealById(id)));
+    .map((id) => mealMacros(state, id, date));
   return sum([...plan, ...own]);
 }
 
@@ -139,7 +169,7 @@ export function plannedTotal(state: State, date = new Date(), extra?: OwnMeal) {
 export function eatenMacros(state: State, date = new Date()) {
   const key = dateKey(date);
   const ids = state.eaten[key] ?? [];
-  return sum([...ids.map((id) => macrosOf(mealById(id))), ...(state.own[key] ?? [])]);
+  return sum([...ids.map((id) => mealMacros(state, id, date)), ...(state.own[key] ?? [])]);
 }
 
 /** True when anything was logged that day. */

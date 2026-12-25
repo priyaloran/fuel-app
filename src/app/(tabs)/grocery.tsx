@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Bar, Body, Button, Card, Glyph, Header, Kicker, Num, Screen, Segmented, Small, TopBar, s, tap } from '@/components/ui';
 import { AISLES, AISLE_PIC, ING_PIC, groceryFor, type Aisle, type GroceryItem } from '@/data/grocery';
-import { dateKey, thisWeek, useStore, weekPlan } from '@/lib/store';
+import { dateKey, portionFor, thisWeek, useStore, weekPlan } from '@/lib/store';
 import { nextMonday } from '@/lib/taste';
 import { C, F, R } from '@/theme';
 
@@ -15,7 +15,7 @@ export default function Grocery() {
   const [aisle, setAisle] = useState<Aisle | 'All'>('All');
   const monday = which === 'this' ? thisWeek()[0] : nextMonday();
   const wk = dateKey(monday);
-  const all = groceryFor(weekPlan(state, monday));
+  const all = groceryFor(weekPlan(state, monday), thisWeek(monday).map((d) => portionFor(state, d)));
   const toBuy = all.filter((g) => !g.staple);
   const staples = all.filter((g) => g.staple);
   const inCart = (g: GroceryItem) => !!state.grocery[`${wk}:${g.key}`];
@@ -102,7 +102,6 @@ export default function Grocery() {
       ) : null}
 
       <Button label="Clear this list" kind="ghost" onPress={() => update((st) => ({ ...st, grocery: Object.fromEntries(Object.entries(st.grocery).filter(([k]) => !k.startsWith(`${wk}:`))) }))} />
-      <Small style={{ textAlign: 'center' }}>Built from the meals in your plan. Change the plan and this list updates.</Small>
     </Screen>
   );
 }
